@@ -359,11 +359,16 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div>
             <h2 class="text-base font-semibold text-[#1D1D1F]">Realisasi Pemakaian Tools Lapangan</h2>
-            <p class="text-xs text-[#86868B]">Perbarui jumlah aktual tools yang terpakai selama acara berlangsung dibanding rencana awal</p>
+            <p class="text-xs text-[#86868B]">Perbarui jumlah aktual tools yang terpakai atau tambahkan tools mendadak saat acara berlangsung</p>
           </div>
-          <span id="tools-realization-summary-pill" class="text-xs font-semibold px-3 py-1 rounded-full bg-[#0071E3]/10 text-[#0071E3] self-start sm:self-auto">
-            0 / 0 Unit Terpakai (0%)
-          </span>
+          <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <span id="tools-realization-summary-pill" class="text-xs font-semibold px-3 py-1 rounded-full bg-[#0071E3]/10 text-[#0071E3]">
+              0 / 0 Unit Terpakai (0%)
+            </span>
+            <button type="button" onclick="openAddEventToolModal()" class="bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs font-semibold px-3.5 py-1.5 rounded-full shadow-sm transition-all flex items-center gap-1">
+              <span>+ Tambah Tools</span>
+            </button>
+          </div>
         </div>
 
         <div id="tools-realization-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
@@ -391,6 +396,7 @@
               <option value="all">Semua Tingkat</option>
               <option value="Priority">Prioritas (Tier-1)</option>
               <option value="Standard">Standar</option>
+              <option value="Watchlist">Watchlist</option>
             </select>
 
             <button type="button" onclick="openAddPartnerModal()" class="bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs font-semibold px-3.5 py-1.5 rounded-full shadow-sm transition-all flex items-center gap-1">
@@ -607,66 +613,89 @@
     <!-- VIEW 4: AI DAFTAR PERIKSA                                             -->
     <!-- ===================================================================== -->
     <section id="view-ai-checklist" class="hidden space-y-6">
-      <div>
-        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#1D1D1F]">AI Daftar Periksa Pra-Acara</h1>
-        <p class="text-sm text-[#86868B] mt-0.5">Rekomendasi otomatis berdasarkan data realisasi mitra, ketersediaan stok alat, dan catatan lapangan Anda.</p>
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#1D1D1F]">AI Daftar Periksa Pra-Acara</h1>
+          <p class="text-sm text-[#86868B] mt-0.5">Belajar otomatis dari evaluasi lapangan sebelumnya, stok alat riil, komposisi mitra, serta SOP tim Anda.</p>
+        </div>
+        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-[#0071E3]/10 text-[#0071E3] self-start sm:self-auto">
+          ✦ Adaptif & Dapat Dilatih
+        </span>
       </div>
 
       <!-- Configuration Input Card -->
-      <div class="bento-card p-6">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+      <div class="bento-card p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 items-end">
           <div class="lg:col-span-2">
             <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Nama Acara Berikutnya</label>
             <input type="text" id="ai-event-name" value="Pameran Otomasi & Manufaktur 2026" class="apple-input w-full px-3.5 py-2 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Format Acara</label>
-            <select id="ai-event-type" class="apple-input w-full px-3 py-2 text-sm cursor-pointer">
-              <option value="Pameran Besar">Pameran Besar</option>
-              <option value="Open House">Open House</option>
-              <option value="Roadshow Mitra">Roadshow Mitra</option>
+            <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Kategori Industri</label>
+            <select id="ai-industry-focus" onchange="generatePreEventPlaybook()" class="apple-input w-full px-3 py-2 text-xs sm:text-sm cursor-pointer">
+              <option value="Mesin & Manufaktur">Mesin & Manufaktur</option>
+              <option value="Kemasan & Plastik">Kemasan & Plastik</option>
+              <option value="Otomasi & Robotika">Otomasi & Robotika</option>
+              <option value="Umum / Multi-Sektor">Umum / Multi-Sektor</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Jumlah Booth / Hari</label>
+            <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Fokus Utama Acara</label>
+            <select id="ai-event-goal" onchange="generatePreEventPlaybook()" class="apple-input w-full px-3 py-2 text-xs sm:text-sm cursor-pointer">
+              <option value="Closing & Aplikasi">Closing & Aplikasi</option>
+              <option value="Akuisisi Prospek Baru">Akuisisi Prospek Baru</option>
+              <option value="Intelijen Kompetitor">Intelijen Kompetitor</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Booth / Durasi Hari</label>
             <div class="flex gap-2">
-              <input type="number" id="ai-partner-count" value="6" min="1" max="50" title="Jumlah Booth Mitra" class="apple-input w-1/2 px-3 py-2 text-sm text-center" />
-              <input type="number" id="ai-duration-days" value="4" min="1" max="14" title="Durasi Hari" class="apple-input w-1/2 px-3 py-2 text-sm text-center" />
+              <input type="number" id="ai-partner-count" value="6" min="1" max="50" title="Jumlah Booth Mitra" class="apple-input w-1/2 px-2 py-2 text-sm text-center" />
+              <input type="number" id="ai-duration-days" value="4" min="1" max="14" title="Durasi Hari" class="apple-input w-1/2 px-2 py-2 text-sm text-center" />
             </div>
           </div>
           <div>
             <button type="button" onclick="generatePreEventPlaybook()" class="w-full bg-[#0071E3] hover:bg-[#0077ED] active:scale-[0.99] text-white text-xs sm:text-sm font-semibold py-2.5 px-4 rounded-xl shadow-sm transition-all">
-              ✦ Buat Daftar Periksa
+              ✦ Perbarui Rekomendasi
             </button>
           </div>
         </div>
+
+        <!-- Custom SOP Trainer Input Bar -->
+        <form onsubmit="addCustomSopTask(event)" class="pt-4 border-t border-black/[0.06] flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <span class="text-xs font-semibold text-[#1D1D1F] shrink-0">📌 Latih SOP Tim:</span>
+          <input type="text" id="ai-custom-sop-input" placeholder="Tambahkan tugas standar wajib tim Anda (misal: Cek posisi kabel & spot banner H-1 sore)..." class="apple-input flex-1 px-3.5 py-2 text-xs" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#1D1D1F] hover:bg-black text-white text-xs font-semibold shrink-0 transition-colors">
+            + Sematkan ke SOP
+          </button>
+        </form>
       </div>
 
       <!-- 3-Part Playbook Output Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Card 1: Hardware Kit -->
+        <!-- Card 1: Hardware Kit (Synced with Live Inventory) -->
         <div class="bento-card p-6 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-3">
               <span class="text-xs font-semibold uppercase tracking-wider text-[#0071E3]">1. Kebutuhan Tools</span>
-              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#0071E3]/10 text-[#0071E3]">+10% Cadangan</span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#0071E3]/10 text-[#0071E3]">Stok Gudang Riil</span>
             </div>
-            <h3 class="text-base font-bold text-[#1D1D1F]">Estimasi Perangkat Lapangan</h3>
-            <p class="text-xs text-[#86868B] mt-0.5">Dihitung dari jumlah booth peserta ditambah cadangan 10%</p>
+            <h3 class="text-base font-bold text-[#1D1D1F]">Estimasi & Ketersediaan Alat</h3>
+            <p class="text-xs text-[#86868B] mt-0.5">Membandingkan kebutuhan (+10% cadangan) dengan stok riil Alat & Aset</p>
             <ul id="playbook-tools-list" class="mt-4 space-y-2.5 text-xs"></ul>
           </div>
           <div id="playbook-stock-warning" class="mt-5 p-3 rounded-xl bg-[#FF9500]/10 border border-[#FF9500]/20 text-xs text-[#9A5700]"></div>
         </div>
 
-        <!-- Card 2: Strategy -->
+        <!-- Card 2: Context-Aware Strategy -->
         <div class="bento-card p-6 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-3">
-              <span class="text-xs font-semibold uppercase tracking-wider text-[#34C759]">2. Strategi Mitra</span>
-              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#34C759]/15 text-[#248A3D]">Berbasis Data</span>
+              <span class="text-xs font-semibold uppercase tracking-wider text-[#34C759]">2. Strategi Adaptif</span>
+              <span id="ai-strategy-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#34C759]/15 text-[#248A3D]">Berbasis Data</span>
             </div>
-            <h3 class="text-base font-bold text-[#1D1D1F]">Fokus Penempatan PIC & Promo</h3>
-            <p class="text-xs text-[#86868B] mt-0.5">Disusun dari riwayat tingkat konversi mitra Anda</p>
+            <h3 class="text-base font-bold text-[#1D1D1F]">Penempatan PIC, Watchlist & Tren</h3>
+            <p class="text-xs text-[#86868B] mt-0.5">Disesuaikan dengan industri, target acara & komposisi mitra Anda</p>
             <div id="playbook-strategy-content" class="mt-4 space-y-3 text-xs text-[#1D1D1F] leading-relaxed"></div>
           </div>
           <div class="mt-5 pt-3 border-t border-black/[0.06] flex items-center justify-between text-xs">
@@ -675,20 +704,25 @@
           </div>
         </div>
 
-        <!-- Card 3: Timeline Checklist -->
+        <!-- Card 3: Closed-Loop Learning + Custom SOP Checklist -->
         <div class="bento-card p-6 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-3">
-              <span class="text-xs font-semibold uppercase tracking-wider text-[#FF9500]">3. Langkah Eksekusi</span>
-              <span id="checklist-progress-pill" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-black/5 text-[#1D1D1F]">0 / 6 Selesai</span>
+              <span class="text-xs font-semibold uppercase tracking-wider text-[#FF9500]">3. Tugas & Tindak Lanjut</span>
+              <span id="checklist-progress-pill" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-black/5 text-[#1D1D1F]">0 / 0 Selesai</span>
             </div>
-            <h3 class="text-base font-bold text-[#1D1D1F]">Daftar Tugas Pra-Acara</h3>
-            <p class="text-xs text-[#86868B] mt-0.5">Centang setiap poin persiapan sebelum hari pembukaan</p>
-            <div id="playbook-checklist-items" class="mt-4 space-y-2.5"></div>
+            <h3 class="text-base font-bold text-[#1D1D1F]">Daftar Periksa Terlatih</h3>
+            <p class="text-xs text-[#86868B] mt-0.5">Otomatis menarik evaluasi lapangan sebelumnya + SOP tim Anda</p>
+            <div id="playbook-checklist-items" class="mt-4 space-y-2 max-h-96 overflow-y-auto pr-1"></div>
           </div>
-          <button type="button" onclick="copyPlaybookSummary()" class="mt-5 w-full py-2 px-3 rounded-xl bg-[#F5F5F7] hover:bg-black/10 text-xs font-semibold text-[#1D1D1F] transition-colors">
-            Salin Daftar Periksa
-          </button>
+          <div class="mt-5 flex items-center gap-2">
+            <button type="button" onclick="copyPlaybookSummary()" class="flex-1 py-2 px-3 rounded-xl bg-[#F5F5F7] hover:bg-black/10 text-xs font-semibold text-[#1D1D1F] transition-colors">
+              Salin Daftar Periksa
+            </button>
+            <button type="button" onclick="resetDismissedAiTasks()" title="Tampilkan kembali saran yang sempat disembunyikan" class="py-2 px-3 rounded-xl bg-[#F5F5F7] hover:bg-black/10 text-xs font-medium text-[#86868B] transition-colors">
+              Pulihkan Saran
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -746,6 +780,7 @@
           <select id="new-partner-tier" class="apple-input w-full px-3 py-2 text-xs">
             <option value="Priority">Prioritas (Tier-1)</option>
             <option value="Standard">Standar</option>
+            <option value="Watchlist">Watchlist</option>
           </select>
         </div>
         <div>
@@ -796,6 +831,7 @@
           <select id="edit-p-tier" class="apple-input w-full px-3 py-1.5 text-xs">
             <option value="Priority">Prioritas (Tier-1)</option>
             <option value="Standard">Standar</option>
+            <option value="Watchlist">Watchlist</option>
           </select>
         </div>
         <div>
@@ -851,14 +887,129 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 3: TAMBAH / EDIT CATATAN EVALUASI & PERTANYAAN LAPANGAN         -->
+  <!-- MODAL 11: TAMBAH TOOLS MENDADAK PADA ACARA BERJALAN                   -->
+  <!-- ===================================================================== -->
+  <div id="add-event-tool-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <form onsubmit="saveNewEventToolModal(event)" class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-black/[0.08] space-y-4">
+      <div class="flex items-center justify-between border-b border-black/[0.06] pb-3">
+        <div>
+          <h3 class="text-base font-bold text-[#1D1D1F]">Tambah Tools ke Acara</h3>
+          <p class="text-xs text-[#86868B] mt-0.5">Tambahkan kebutuhan alat mendadak pada acara yang sudah berjalan</p>
+        </div>
+        <button type="button" onclick="closeAddEventToolModal()" class="text-[#86868B] hover:text-[#1D1D1F] text-lg">✕</button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Pilih Acara Tujuan *</label>
+        <select id="event-tool-event-select" required class="apple-input w-full px-3 py-2 text-xs font-medium"></select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Pilih Alat / Tools (Stok Tersedia) *</label>
+        <select id="event-tool-inv-select" onchange="syncEventToolModalMax()" required class="apple-input w-full px-3 py-2 text-xs font-medium"></select>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Jumlah Alokasi / Rencana *</label>
+          <input type="number" id="event-tool-planned" min="1" value="1" oninput="enforceEventToolModalLimit()" required class="apple-input w-full px-3 py-2 text-xs font-bold text-center" />
+          <span id="event-tool-max-hint" class="block text-[10px] text-[#86868B] mt-1">Maksimal sesuai stok: 0</span>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Langsung Terpakai</label>
+          <input type="number" id="event-tool-used" min="0" value="1" oninput="enforceEventToolModalLimit()" class="apple-input w-full px-3 py-2 text-xs font-bold text-center" />
+          <span class="block text-[10px] text-[#86868B] mt-1">Isi 0 jika baru disiapkan</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-3 border-t border-black/[0.06]">
+        <button type="button" onclick="closeAddEventToolModal()" class="px-4 py-2 rounded-full text-xs font-semibold text-[#515154] hover:bg-black/5">Batal</button>
+        <button type="submit" id="save-event-tool-btn" class="px-5 py-2 rounded-full text-xs font-semibold bg-[#0071E3] hover:bg-[#0077ED] text-white shadow-sm">Tambahkan Tools</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 12: DOKUMENTASI FOTO / VIDEO LETAK PEMASANGAN TOOLS             -->
+  <!-- ===================================================================== -->
+  <div id="tool-media-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <form onsubmit="saveToolMediaModal(event)" class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-black/[0.08] space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-black/[0.06] pb-3">
+        <div>
+          <h3 id="tool-media-modal-title" class="text-base font-bold text-[#1D1D1F]">Dokumentasi Letak Tools</h3>
+          <p id="tool-media-modal-sub" class="text-xs text-[#86868B] mt-0.5">Foto otomatis dikompresi ringan agar hemat memori & Cloud</p>
+        </div>
+        <button type="button" onclick="closeToolMediaModal()" class="text-[#86868B] hover:text-[#1D1D1F] text-lg">✕</button>
+      </div>
+
+      <input type="hidden" id="tool-media-event-id" />
+      <input type="hidden" id="tool-media-index" />
+
+      <!-- Location Note -->
+      <div>
+        <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Keterangan Titik / Posisi Pemasangan</label>
+        <input type="text" id="tool-media-location" placeholder="cth. Sisi kiri pintu masuk Hall A / Depan booth PT 1A" class="apple-input w-full px-3 py-2 text-xs" />
+      </div>
+
+      <!-- Photo Upload with Auto-Compression -->
+      <div class="p-3.5 rounded-xl bg-[#FAFAFC] border border-black/[0.06] space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-[#1D1D1F]">📷 Foto Letak Pemasangan (Auto-Kompresi)</span>
+          <button type="button" id="tool-media-clear-photo-btn" onclick="clearToolMediaPhoto()" class="hidden text-[11px] font-semibold text-[#FF3B30] hover:underline">Hapus Foto</button>
+        </div>
+
+        <label class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-dashed border-black/20 hover:border-[#0071E3] bg-white cursor-pointer transition-colors text-xs font-medium text-[#0071E3]">
+          <span>Ambil Foto Kamera / Pilih dari Galeri</span>
+          <input type="file" id="tool-media-photo-input" accept="image/*" class="hidden" onchange="handleToolPhotoUpload(event)" />
+        </label>
+
+        <div id="tool-media-photo-preview-box" class="hidden relative rounded-xl overflow-hidden border border-black/10 bg-black/5">
+          <img id="tool-media-photo-preview" alt="Pratinjau Letak Tools" class="w-full max-h-48 object-cover" />
+          <span id="tool-media-photo-size" class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-black/70 text-white text-[10px] font-medium"></span>
+        </div>
+      </div>
+
+      <!-- Lightweight Video Link or Short Clip -->
+      <div class="p-3.5 rounded-xl bg-[#FAFAFC] border border-black/[0.06] space-y-2">
+        <label class="block text-xs font-semibold text-[#1D1D1F]">🎥 Tautan Video Lokasi (Google Drive / WA / Cloud)</label>
+        <input type="url" id="tool-media-video-url" placeholder="https://drive.google.com/... (Opsional, 0 KB di database)" class="apple-input bg-white w-full px-3 py-2 text-xs" />
+        <p class="text-[10px] text-[#86868B] leading-relaxed">Menyimpan tautan video menjaga ukuran database tetap super ringan di seluruh perangkat.</p>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-3 border-t border-black/[0.06]">
+        <button type="button" onclick="closeToolMediaModal()" class="px-4 py-2 rounded-full text-xs font-semibold text-[#515154] hover:bg-black/5">Batal</button>
+        <button type="submit" class="px-5 py-2 rounded-full text-xs font-semibold bg-[#0071E3] hover:bg-[#0077ED] text-white shadow-sm">Simpan Dokumentasi</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 13: PRATINJAU LAYAR PENUH FOTO / VIDEO LETAK TOOLS              -->
+  <!-- ===================================================================== -->
+  <div id="media-lightbox-modal" onclick="if(event.target===this) closeMediaLightbox()" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border border-white/10">
+      <div class="px-5 py-3.5 border-b border-black/[0.06] flex items-center justify-between gap-3">
+        <div>
+          <h3 id="lightbox-title" class="text-sm font-bold text-[#1D1D1F]">Dokumentasi Alat</h3>
+          <p id="lightbox-subtitle" class="text-xs text-[#86868B]"></p>
+        </div>
+        <button type="button" onclick="closeMediaLightbox()" class="w-8 h-8 rounded-full bg-black/5 hover:bg-black/10 flex items-center justify-center text-sm font-bold text-[#1D1D1F]">✕</button>
+      </div>
+      <div id="lightbox-body" class="p-4 bg-[#1D1D1F] flex flex-col items-center justify-center max-h-[75vh] overflow-auto">
+        <!-- Image or Video link injected here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: CATATAN EVALUASI LAPANGAN (PER POIN & PERTANYAAN)            -->
   <!-- ===================================================================== -->
   <div id="eval-note-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <form onsubmit="saveEvalNoteModal(event)" class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-black/[0.08] space-y-4 my-auto">
+    <form onsubmit="saveEvalNoteModal(event)" class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-black/[0.08] space-y-4 my-auto">
       <div class="flex items-center justify-between border-b border-black/[0.06] pb-3">
         <div>
           <h3 id="eval-modal-title" class="text-base font-bold text-[#1D1D1F]">Tambah Catatan Evaluasi Lapangan</h3>
-          <p class="text-xs text-[#86868B] mt-0.5">Pilih acara tujuan, isi evaluasi lapangan, dan tulis pertanyaan yang dicari jawabannya</p>
+          <p class="text-xs text-[#86868B]">Catat temuan lapangan per poin serta pertanyaan yang dicari jawabannya</p>
         </div>
         <button type="button" onclick="closeEvalNoteModal()" class="text-[#86868B] hover:text-[#1D1D1F] text-lg">✕</button>
       </div>
@@ -874,32 +1025,53 @@
           <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Waktu Pencatatan</label>
           <select id="eval-modal-phase" class="apple-input w-full px-3 py-2 text-xs font-medium">
             <option value="Saat Acara">Saat Acara Berlangsung</option>
-            <option value="Pasca-Acara">Pasca-Acara (Evaluasi Akhir)</option>
+            <option value="Pasca-Acara">Pasca-Acara</option>
           </select>
         </div>
       </div>
 
-      <div>
-        <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Catatan Evaluasi / Temuan Lapangan *</label>
-        <textarea id="eval-modal-content" rows="3" required placeholder="Tuliskan temuan lapangan, kondisi booth, koordinasi mitra, atau kendala operasional..." class="apple-input w-full p-3 text-xs leading-relaxed"></textarea>
-      </div>
-
-      <!-- Notes Bagian Pertanyaan yang Dicari Jawabannya -->
-      <div class="p-3.5 rounded-xl bg-[#0071E3]/[0.04] border border-[#0071E3]/15 space-y-2.5">
+      <!-- Trending Evaluation Point Presets -->
+      <div class="p-3 rounded-xl bg-[#FAFAFC] border border-black/[0.06] space-y-2">
         <div class="flex items-center justify-between">
-          <div>
-            <label class="block text-xs font-bold text-[#0071E3]">Notes: Pertanyaan yang Dicari Jawabannya</label>
-            <p class="text-[11px] text-[#86868B]">Catat hal yang masih perlu dikonfirmasi ke tim internal, mitra, atau panitia</p>
-          </div>
-          <label class="flex items-center gap-1.5 text-[11px] font-semibold text-[#1D1D1F] cursor-pointer">
-            <input type="checkbox" id="eval-modal-question-resolved" class="rounded accent-[#34C759]" />
-            <span>Sudah Terjawab</span>
-          </label>
+          <span class="text-[11px] font-bold text-[#1D1D1F]">✦ Ide Poin Evaluasi Populer & Tren Industri (Klik untuk sisipkan):</span>
         </div>
-        <textarea id="eval-modal-question" rows="2" placeholder="cth. Apakah skema DP 10% berlaku juga untuk mesin tipe X? Berapa biaya tambahan listrik booth?" class="apple-input bg-white w-full p-2.5 text-xs leading-relaxed"></textarea>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="insertTrendingEvalPreset('Tren Mesin Hemat Energi & Elektrik', 'Banyak pengunjung menanyakan mesin all-electric / servo hemat daya dan efisiensi siklus produksi dibanding hidrolik konvensional.')" class="text-[10px] font-medium px-2.5 py-1 rounded-full bg-white border border-black/10 hover:border-[#0071E3] hover:text-[#0071E3] transition-colors">
+            + Tren Mesin Elektrik & Hemat Energi
+          </button>
+          <button type="button" onclick="insertTrendingEvalPreset('Teknologi Daur Ulang & Green Material', 'Permintaan tinggi pada lini ekstrusi/pelletizing daur ulang plastik ramah lingkungan serta bahan baku berkelanjutan.')" class="text-[10px] font-medium px-2.5 py-1 rounded-full bg-white border border-black/10 hover:border-[#0071E3] hover:text-[#0071E3] transition-colors">
+            + Daur Ulang & Green Material
+          </button>
+          <button type="button" onclick="insertTrendingEvalPreset('Asal Negara & Agresivitas Vendor', 'Dominasi vendor dari China dengan harga kompetitif & ready stock, sementara vendor Korea/Jepang menonjolkan presisi & otomasi.')" class="text-[10px] font-medium px-2.5 py-1 rounded-full bg-white border border-black/10 hover:border-[#0071E3] hover:text-[#0071E3] transition-colors">
+            + Peta Vendor China vs Korea/Jepang
+          </button>
+          <button type="button" onclick="insertTrendingEvalPreset('Efektivitas QR Code & Digital Lead Capture', 'Pengunjung lebih cepat memindai QR simulasi cicilan & kontak PIC di magnetic sign daripada membawa brosur cetak tebal.')" class="text-[10px] font-medium px-2.5 py-1 rounded-full bg-white border border-black/10 hover:border-[#0071E3] hover:text-[#0071E3] transition-colors">
+            + QR Code & Digital Lead Capture
+          </button>
+          <button type="button" onclick="insertTrendingEvalPreset('Zonasi Hall & Arus Pengunjung', 'Kepadatan pengunjung terpusat di dekat pintu masuk utama dan hall kemasan; area belakang membutuhkan penunjuk arah lebih jelas.')" class="text-[10px] font-medium px-2.5 py-1 rounded-full bg-white border border-black/10 hover:border-[#0071E3] hover:text-[#0071E3] transition-colors">
+            + Zonasi Hall & Arus Pengunjung
+          </button>
+        </div>
       </div>
 
-      <div class="flex items-center justify-end gap-2 pt-2 border-t border-black/[0.06]">
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold text-[#1D1D1F]">Poin-Poin Evaluasi Lapangan</label>
+          <button type="button" onclick="addEvalPointModalRow()" class="text-xs font-semibold text-[#0071E3] hover:underline">+ Tambah Poin Evaluasi</button>
+        </div>
+        <div id="eval-modal-points-container" class="space-y-2.5 max-h-56 overflow-y-auto pr-1"></div>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-[#0071E3]/[0.04] border border-[#0071E3]/20 space-y-2">
+        <label class="block text-xs font-bold text-[#0071E3]">Notes: Pertanyaan yang Dicari Jawabannya</label>
+        <textarea id="eval-modal-question" rows="2" placeholder="Tulis pertanyaan terbuka atau hal yang perlu dikonfirmasi lebih lanjut..." class="apple-input bg-white w-full px-3 py-2 text-xs"></textarea>
+        <label class="inline-flex items-center gap-2 text-xs text-[#515154] cursor-pointer">
+          <input type="checkbox" id="eval-modal-question-resolved" class="rounded accent-[#34C759]" />
+          <span>Pertanyaan ini sudah terjawab</span>
+        </label>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-3 border-t border-black/[0.06]">
         <button type="button" onclick="closeEvalNoteModal()" class="px-4 py-2 rounded-full text-xs font-semibold text-[#515154] hover:bg-black/5">Batal</button>
         <button type="submit" class="px-5 py-2 rounded-full text-xs font-semibold bg-[#0071E3] hover:bg-[#0077ED] text-white shadow-sm">Simpan Catatan</button>
       </div>
@@ -911,47 +1083,45 @@
   <!-- ===================================================================== -->
   <div id="inventory-item-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
     <form onsubmit="saveInventoryItemModal(event)" class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-black/[0.08] space-y-4">
-      <div class="flex items-center justify-between">
+      <div class="flex items-center justify-between border-b border-black/[0.06] pb-3">
         <h3 id="inv-modal-title" class="text-base font-bold text-[#1D1D1F]">Tambah Item Inventaris Baru</h3>
         <button type="button" onclick="closeInventoryModal()" class="text-[#86868B] hover:text-[#1D1D1F] text-lg">✕</button>
       </div>
 
       <input type="hidden" id="inv-modal-id" />
 
-      <div class="space-y-3">
-        <div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="sm:col-span-2">
           <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Nama Alat / Aset *</label>
-          <input type="text" id="inv-modal-name" required placeholder="cth. Standing Banner Besar" class="apple-input w-full px-3.5 py-2 text-xs" />
+          <input type="text" id="inv-modal-name" required placeholder="cth. Magnetic Signs" class="apple-input w-full px-3 py-2 text-xs" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Jenis Barang</label>
-            <select id="inv-modal-type" class="apple-input w-full px-3 py-2 text-xs">
-              <option value="Pakai Ulang">Pakai Ulang</option>
-              <option value="Habis Pakai">Habis Pakai</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Satuan</label>
-            <input type="text" id="inv-modal-unit" value="unit" required class="apple-input w-full px-3 py-2 text-xs" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Total Kepemilikan *</label>
-            <input type="number" id="inv-modal-total" min="0" required class="apple-input w-full px-3 py-2 text-xs" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Stok Tersedia *</label>
-            <input type="number" id="inv-modal-available" min="0" required class="apple-input w-full px-3 py-2 text-xs" />
-          </div>
+        <div>
+          <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Jenis Barang</label>
+          <select id="inv-modal-type" class="apple-input w-full px-3 py-2 text-xs">
+            <option value="Pakai Ulang">Pakai Ulang</option>
+            <option value="Habis Pakai">Habis Pakai</option>
+          </select>
         </div>
+        <div>
+          <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Satuan *</label>
+          <input type="text" id="inv-modal-unit" required value="unit" placeholder="unit / pcs / paket" class="apple-input w-full px-3 py-2 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Total Unit *</label>
+          <input type="number" id="inv-modal-total" required min="0" value="10" class="apple-input w-full px-3 py-2 text-xs font-bold text-center" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Stok Tersedia *</label>
+          <input type="number" id="inv-modal-available" required min="0" value="10" class="apple-input w-full px-3 py-2 text-xs font-bold text-center" />
+        </div>
+      </div>
 
-        <div id="inv-auto-tag-wrapper" class="p-3 rounded-xl bg-[#FAFAFC] border border-black/[0.06] space-y-2">
-          <label class="flex items-center gap-2 text-xs font-medium text-[#1D1D1F] cursor-pointer">
-            <input type="checkbox" id="inv-modal-create-tags" class="rounded accent-[#0071E3]" />
-            <span>Buat otomatis tag berseri di Matriks Tag</span>
-          </label>
-          <input type="text" id="inv-modal-tag-prefix" placeholder="Kode Awalan Tag (cth. BNR-L)" class="apple-input bg-white w-full px-3 py-1.5 text-xs uppercase" />
-        </div>
+      <div id="inv-auto-tag-wrapper" class="p-3 rounded-xl bg-[#FAFAFC] border border-black/[0.06] space-y-2">
+        <label class="flex items-center gap-2 text-xs font-medium text-[#1D1D1F] cursor-pointer">
+          <input type="checkbox" id="inv-modal-create-tags" class="rounded accent-[#0071E3]" />
+          <span>Otomatis buat tag berseri sejumlah Total Unit</span>
+        </label>
+        <input type="text" id="inv-modal-tag-prefix" placeholder="Kode Awalan Tag (cth. MAG atau BNR)" class="apple-input bg-white w-full px-3 py-1.5 text-xs uppercase" />
       </div>
 
       <div class="flex items-center justify-end gap-2 pt-3 border-t border-black/[0.06]">
@@ -962,7 +1132,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 5: TAMBAH TAG BERSERI BARU                                      -->
+  <!-- MODAL 5 & 6: TAMBAH & HAPUS TAG BERSERI                               -->
   <!-- ===================================================================== -->
   <div id="add-tag-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
     <form onsubmit="saveNewTagsModal(event)" class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-black/[0.08] space-y-4">
@@ -970,166 +1140,142 @@
         <h3 class="text-base font-bold text-[#1D1D1F]">Tambah Tag Berseri Baru</h3>
         <button type="button" onclick="closeAddTagModal()" class="text-[#86868B] hover:text-[#1D1D1F] text-lg">✕</button>
       </div>
-
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Kode Awalan (Prefix) *</label>
-          <input type="text" id="tag-modal-prefix" required placeholder="cth. MAG, BNR-L, ACR" class="apple-input w-full px-3.5 py-2 text-xs uppercase" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Jumlah Tag yang Ditambahkan *</label>
-          <input type="number" id="tag-modal-count" value="1" min="1" max="50" required class="apple-input w-full px-3.5 py-2 text-xs" />
-        </div>
+      <div>
+        <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Kode Awalan (Prefix) *</label>
+        <input type="text" id="tag-modal-prefix" required placeholder="cth. MAG atau BNR-L" class="apple-input w-full px-3 py-2 text-xs uppercase font-semibold" />
       </div>
-
+      <div>
+        <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Jumlah Tag Dibuat *</label>
+        <input type="number" id="tag-modal-count" required min="1" max="50" value="1" class="apple-input w-full px-3 py-2 text-xs font-bold text-center" />
+      </div>
       <div class="flex items-center justify-end gap-2 pt-3 border-t border-black/[0.06]">
         <button type="button" onclick="closeAddTagModal()" class="px-4 py-2 rounded-full text-xs font-semibold text-[#515154] hover:bg-black/5">Batal</button>
-        <button type="submit" class="px-5 py-2 rounded-full text-xs font-semibold bg-[#0071E3] hover:bg-[#0077ED] text-white shadow-sm">Buat Tag</button>
+        <button type="submit" class="px-5 py-2 rounded-full text-xs font-semibold bg-[#1D1D1F] text-white">Buat Tag</button>
       </div>
     </form>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 6: KONFIRMASI HAPUS TAG BERSERI (LONG-PRESS)                    -->
-  <!-- ===================================================================== -->
   <div id="delete-tag-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-black/[0.08] space-y-4">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-full bg-[#FF3B30]/15 text-[#FF3B30] flex items-center justify-center shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
-          </svg>
-        </div>
-        <div>
-          <h3 class="text-base font-bold text-[#1D1D1F]">Hapus Tag Berseri?</h3>
-          <p id="delete-tag-label" class="text-xs text-[#86868B] mt-0.5">Tag aset akan dihapus dari matriks.</p>
-        </div>
-      </div>
-      <div class="flex items-center justify-end gap-2 pt-2 border-t border-black/[0.06]">
+      <h3 class="text-base font-bold text-[#1D1D1F]">Hapus Tag Perangkat?</h3>
+      <p id="delete-tag-label" class="text-xs text-[#515154] leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2 pt-3 border-t border-black/[0.06]">
         <button type="button" onclick="closeDeleteTagModal()" class="px-4 py-2 rounded-full text-xs font-semibold text-[#515154] hover:bg-black/5">Batal</button>
-        <button type="button" onclick="confirmDeleteSerializedTag()" class="px-4 py-2 rounded-full text-xs font-semibold bg-[#FF3B30] hover:bg-[#D70015] text-white">Hapus Tag</button>
+        <button type="button" onclick="confirmDeleteSerializedTag()" class="px-5 py-2 rounded-full text-xs font-semibold bg-[#FF3B30] text-white">Hapus Tag</button>
       </div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 7: PENGATURAN PIN KEAMANAN ADMIN                                -->
+  <!-- MODAL 7, 8, 9 & 10: PIN ADMIN, KONFIRMASI AMAN, SNAPSHOT & CLOUD      -->
   <!-- ===================================================================== -->
   <div id="pin-settings-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
     <form onsubmit="saveAdminPin(event)" class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-black/[0.08] space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-[#1D1D1F]">PIN Keamanan Admin</h3>
+        <h3 class="text-base font-bold text-[#1D1D1F]">PIN Keamanan Admin Utama</h3>
         <button type="button" onclick="closePinSettingsModal()" class="text-[#86868B] hover:text-[#1D1D1F] text-lg">✕</button>
       </div>
-      <p class="text-xs text-[#86868B] leading-relaxed">Kunci aksi sensitif (hapus acara, kosongkan data, muat data contoh, dan hapus aset) dengan PIN 4–6 digit.</p>
-
+      <div id="pin-device-role-badge" class="p-2.5 rounded-xl bg-[#0071E3]/10 text-[#0071E3] text-[11px] font-medium"></div>
       <div id="current-pin-verify-box" class="hidden">
-        <label class="block text-xs font-medium text-[#1D1D1F] mb-1">PIN Lama *</label>
-        <input type="password" inputmode="numeric" maxlength="6" id="pin-old-input" placeholder="••••" class="apple-input w-full px-3.5 py-2 text-sm tracking-widest text-center" />
+        <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Masukkan PIN Lama *</label>
+        <input type="password" inputmode="numeric" maxlength="6" id="pin-old-input" placeholder="4–6 digit PIN lama" class="apple-input w-full px-3 py-2 text-xs text-center tracking-widest font-bold" />
+      </div>
+      <div id="new-pin-input-box">
+        <label class="block text-xs font-medium text-[#1D1D1F] mb-1">PIN Baru (Kosongkan untuk menonaktifkan)</label>
+        <input type="password" inputmode="numeric" maxlength="6" id="pin-new-input" placeholder="cth. 1234" class="apple-input w-full px-3 py-2 text-xs text-center tracking-widest font-bold" />
       </div>
 
-      <div>
-        <label class="block text-xs font-medium text-[#1D1D1F] mb-1">PIN Baru (4–6 Angka, kosongkan untuk nonaktifkan)</label>
-        <input type="password" inputmode="numeric" maxlength="6" id="pin-new-input" placeholder="cth. 1234" class="apple-input w-full px-3.5 py-2 text-sm tracking-widest text-center" />
+      <!-- Cloud Re-Login PIN Recovery Section -->
+      <div id="pin-recovery-trigger-box" class="hidden pt-1">
+        <button type="button" onclick="togglePinRecoveryForm()" class="text-[11px] font-semibold text-[#0071E3] hover:underline">
+          Lupa PIN atau Ganti Perangkat Admin? Pulihkan via Akun Cloud →
+        </button>
       </div>
 
-      <div class="flex items-center justify-end gap-2 pt-2 border-t border-black/[0.06]">
-        <button type="button" onclick="closePinSettingsModal()" class="px-4 py-2 rounded-full text-xs font-semibold text-[#515154] hover:bg-black/5">Batal</button>
-        <button type="submit" class="px-5 py-2 rounded-full text-xs font-semibold bg-[#0071E3] hover:bg-[#0077ED] text-white">Simpan PIN</button>
+      <div id="pin-recovery-box" class="hidden p-3.5 rounded-xl bg-[#FAFAFC] border border-black/[0.08] space-y-2.5">
+        <div class="text-xs font-bold text-[#1D1D1F]">Verifikasi Re-Login Akun Cloud</div>
+        <p id="pin-recovery-email-label" class="text-[11px] text-[#515154]">Masukkan kata sandi akun Cloud untuk mereset PIN & menetapkan perangkat ini sebagai Admin Utama.</p>
+        <input type="password" id="pin-recovery-password" placeholder="Kata sandi akun Cloud Anda" class="apple-input bg-white w-full px-3 py-2 text-xs" />
+        <input type="password" inputmode="numeric" maxlength="6" id="pin-recovery-new-pin" placeholder="PIN Baru (4–6 digit, kosongkan untuk hapus PIN)" class="apple-input bg-white w-full px-3 py-2 text-xs text-center tracking-widest font-bold" />
+        <button type="button" onclick="recoverPinViaCloudRelogin()" class="w-full py-2 rounded-full bg-[#1D1D1F] hover:bg-black text-white text-xs font-semibold transition-colors">
+          Verifikasi & Pulihkan Akses Admin
+        </button>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-3 border-t border-black/[0.06]">
+        <button type="button" onclick="closePinSettingsModal()" class="px-4 py-2 rounded-full text-xs font-semibold text-[#515154] hover:bg-black/5">Tutup</button>
+        <button type="submit" id="save-pin-submit-btn" class="px-5 py-2 rounded-full text-xs font-semibold bg-[#0071E3] text-white">Simpan PIN</button>
       </div>
     </form>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 8: KONFIRMASI 2 LANGKAH & VERIFIKASI PIN AKSI SENSITIF          -->
-  <!-- ===================================================================== -->
   <div id="security-confirm-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
     <form onsubmit="executeProtectedAction(event)" class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-black/[0.08] space-y-4">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-full bg-[#FF3B30]/15 text-[#FF3B30] flex items-center justify-center shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
-          </svg>
-        </div>
-        <div>
-          <h3 id="sec-modal-title" class="text-base font-bold text-[#1D1D1F]">Konfirmasi Tindakan</h3>
-          <p id="sec-modal-desc" class="text-xs text-[#86868B] mt-0.5"></p>
-        </div>
+      <div class="flex items-center justify-between">
+        <h3 id="sec-modal-title" class="text-base font-bold text-[#1D1D1F]">Konfirmasi Tindakan</h3>
+        <button type="button" onclick="closeSecurityConfirmModal()" class="text-[#86868B] hover:text-[#1D1D1F] text-lg">✕</button>
       </div>
-
+      <p id="sec-modal-desc" class="text-xs text-[#515154] leading-relaxed"></p>
       <div id="sec-keyword-box" class="hidden">
-        <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Ketik <strong class="text-[#FF3B30]">HAPUS</strong> untuk melanjutkan:</label>
-        <input type="text" id="sec-keyword-input" placeholder="HAPUS" class="apple-input w-full px-3.5 py-2 text-xs font-bold uppercase text-center" />
+        <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Ketik <strong class="text-[#FF3B30]">HAPUS</strong> untuk melanjutkan *</label>
+        <input type="text" id="sec-keyword-input" placeholder="HAPUS" class="apple-input w-full px-3 py-2 text-xs font-bold uppercase text-center" />
       </div>
-
       <div id="sec-pin-box" class="hidden">
-        <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Masukkan PIN Admin:</label>
-        <input type="password" inputmode="numeric" maxlength="6" id="sec-pin-input" placeholder="••••" class="apple-input w-full px-3.5 py-2 text-sm tracking-widest text-center" />
+        <label class="block text-xs font-medium text-[#1D1D1F] mb-1">Masukkan PIN Keamanan Admin *</label>
+        <input type="password" inputmode="numeric" maxlength="6" id="sec-pin-input" placeholder="PIN Admin" class="apple-input w-full px-3 py-2 text-xs font-bold text-center tracking-widest" />
       </div>
-
-      <div class="flex items-center justify-end gap-2 pt-2 border-t border-black/[0.06]">
+      <div class="flex items-center justify-end gap-2 pt-3 border-t border-black/[0.06]">
         <button type="button" onclick="closeSecurityConfirmModal()" class="px-4 py-2 rounded-full text-xs font-semibold text-[#515154] hover:bg-black/5">Batal</button>
-        <button type="submit" class="px-5 py-2 rounded-full text-xs font-semibold bg-[#FF3B30] hover:bg-[#D70015] text-white">Lanjutkan</button>
+        <button type="submit" class="px-5 py-2 rounded-full text-xs font-semibold bg-[#FF3B30] text-white">Konfirmasi & Jalankan</button>
       </div>
     </form>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 9: RIWAYAT SNAPSHOT PEMULIHAN                                   -->
-  <!-- ===================================================================== -->
   <div id="snapshot-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-black/[0.08] space-y-4">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold text-[#1D1D1F]">Riwayat Snapshot Pemulihan</h3>
-          <p class="text-xs text-[#86868B]">Otomatis menyimpan hingga 5 titik cadangan terakhir</p>
+          <h3 class="text-base font-bold text-[#1D1D1F]">Riwayat Pemulihan (Auto-Snapshot)</h3>
+          <p class="text-xs text-[#86868B]">Pulihkan data ke kondisi sebelum penghapusan atau perubahan besar</p>
         </div>
         <button type="button" onclick="closeSnapshotHistoryModal()" class="text-[#86868B] hover:text-[#1D1D1F] text-lg">✕</button>
       </div>
-
-      <div id="snapshot-list-container" class="space-y-2.5 max-h-64 overflow-y-auto">
-        <!-- Populated via JS -->
-      </div>
-
-      <div class="flex justify-end pt-2 border-t border-black/[0.06]">
+      <div id="snapshot-list-container" class="space-y-2.5 max-h-64 overflow-y-auto"></div>
+      <div class="flex justify-end pt-3 border-t border-black/[0.06]">
         <button type="button" onclick="closeSnapshotHistoryModal()" class="px-4 py-2 rounded-full text-xs font-semibold bg-[#F5F5F7] text-[#1D1D1F]">Tutup</button>
       </div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 10: SINKRONISASI CLOUD & LOGIN FIREBASE                         -->
-  <!-- ===================================================================== -->
   <div id="cloud-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-black/[0.08] space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-[#1D1D1F]">Sinkronisasi Cloud & Akun</h3>
+        <h3 class="text-base font-bold text-[#1D1D1F]">Sinkronisasi Cloud & Akun Firebase</h3>
         <button type="button" onclick="closeCloudModal()" class="text-[#86868B] hover:text-[#1D1D1F] text-lg">✕</button>
       </div>
 
       <div id="cloud-config-step" class="space-y-3">
-        <p class="text-xs text-[#86868B] leading-relaxed">Tempel objek <code>firebaseConfig</code> dari Firebase Console Anda untuk menyinkronkan data antara HP dan laptop secara aman.</p>
+        <p class="text-xs text-[#515154] leading-relaxed">Tempel konfigurasi <code>firebaseConfig</code> dari Firebase Console untuk menghubungkan HP dan laptop secara real-time.</p>
         <textarea id="firebase-config-input" rows="5" placeholder='{ "apiKey": "...", "authDomain": "...", "projectId": "..." }' class="apple-input w-full p-3 text-xs font-mono"></textarea>
         <button type="button" onclick="saveFirebaseConfig()" class="w-full py-2.5 rounded-full bg-[#0071E3] text-white text-xs font-semibold">Simpan Konfigurasi Cloud</button>
       </div>
 
       <div id="cloud-login-step" class="hidden space-y-3">
-        <p class="text-xs text-[#86868B]">Masuk dengan Email & Kata Sandi Firebase Anda:</p>
-        <input type="email" id="cloud-email" placeholder="Email Anda" class="apple-input w-full px-3.5 py-2 text-xs" />
-        <input type="password" id="cloud-password" placeholder="Kata Sandi" class="apple-input w-full px-3.5 py-2 text-xs" />
-        <div class="flex gap-2">
-          <button type="button" onclick="loginFirebaseCloud()" class="flex-1 py-2.5 rounded-full bg-[#0071E3] text-white text-xs font-semibold">Masuk & Sinkronkan</button>
-          <button type="button" onclick="resetFirebaseConfig()" class="px-3.5 py-2.5 rounded-full bg-[#F5F5F7] text-xs font-semibold text-[#515154]">Ubah Config</button>
-        </div>
+        <p class="text-xs text-[#515154]">Masuk menggunakan Email & Kata Sandi yang terdaftar di Firebase Authentication:</p>
+        <input type="email" id="cloud-email" placeholder="Email akun ENCE" class="apple-input w-full px-3 py-2 text-xs" />
+        <input type="password" id="cloud-password" placeholder="Kata sandi" class="apple-input w-full px-3 py-2 text-xs" />
+        <button type="button" onclick="loginFirebaseCloud()" class="w-full py-2.5 rounded-full bg-[#0071E3] text-white text-xs font-semibold">Masuk & Sinkronkan</button>
+        <button type="button" onclick="resetFirebaseConfig()" class="w-full py-1.5 text-[11px] text-[#86868B] hover:text-[#1D1D1F]">Ganti Konfigurasi Firebase</button>
       </div>
 
       <div id="cloud-connected-step" class="hidden space-y-3">
-        <div class="p-3.5 rounded-xl bg-[#34C759]/10 border border-[#34C759]/25 text-xs text-[#1D6F32]">
-          Terhubung sebagai <strong id="cloud-user-email">user@email.com</strong>
+        <div class="p-3.5 rounded-xl bg-[#34C759]/10 border border-[#34C759]/25 text-xs">
+          <div class="font-bold text-[#248A3D]">✓ Terhubung ke Cloud Real-Time</div>
+          <div id="cloud-user-email" class="text-[#1D1D1F] mt-1 font-medium"></div>
         </div>
         <div class="flex gap-2">
-          <button type="button" onclick="pushLocalToCloud()" class="flex-1 py-2 rounded-full bg-[#0071E3] text-white text-xs font-semibold">Sinkronkan Sekarang</button>
-          <button type="button" onclick="logoutFirebaseCloud()" class="px-4 py-2 rounded-full bg-[#FF3B30]/10 text-[#FF3B30] text-xs font-semibold">Keluar</button>
+          <button type="button" onclick="pushLocalToCloud(false)" class="flex-1 py-2 rounded-full bg-[#0071E3] text-white text-xs font-semibold">Sinkronkan Sekarang</button>
+          <button type="button" onclick="logoutFirebaseCloud()" class="flex-1 py-2 rounded-full bg-[#FF3B30]/10 text-[#FF3B30] text-xs font-semibold">Keluar Akun</button>
         </div>
       </div>
     </div>
@@ -1186,7 +1332,11 @@
           {
             id: "eval-demo-1",
             phase: "Saat Acara",
-            content: "Hadir sebelum pukul 08.30 WIB membantu mengamankan titik display utama di dekat pintu masuk hall.",
+            points: [
+              { topic: "Kondisi Booth Supplier", detail: "PT Perusahaan 1A menempati booth besar di area strategis dekat pintu masuk utama; PT Perusahaan 1B menempati 2 booth ukuran sedang di jalur tengah." },
+              { topic: "Kompetitor Existence", detail: "Selama pemantauan di area hall pameran, belum terlihat pemasangan banner maupun materi promosi kompetitor." },
+              { topic: "Mesin/Alat Pameran", detail: "Display didominasi lini mesin produksi otomatis dan peralatan material handling; mayoritas vendor berasal dari kawasan Asia." }
+            ],
             question: "Apakah panitia mengizinkan penambahan 1 X-Banner tambahan di koridor samping booth PT Perusahaan 1A?",
             questionResolved: false,
             createdAt: "14 Mei 2026"
@@ -1194,7 +1344,10 @@
           {
             id: "eval-demo-2",
             phase: "Pasca-Acara",
-            content: "Briefing skema promo dengan tim sales mitra 1 hari sebelumnya sangat efektif meningkatkan konversi.",
+            points: [
+              { topic: "Koordinasi Tim & Promo", detail: "Briefing skema promo dengan tim sales mitra 1 hari sebelumnya sangat efektif meningkatkan konversi aplikasi." },
+              { topic: "Traffic Pengunjung", detail: "Kepadatan pengunjung paling tinggi terjadi pada hari kedua dan ketiga di hall utama." }
+            ],
             question: "Kapan jadwal pencairan subsidi bunga untuk aplikasi yang masuk di hari terakhir pameran?",
             questionResolved: true,
             createdAt: "18 Mei 2026"
@@ -1241,7 +1394,9 @@
           {
             id: "eval-demo-3",
             phase: "Pasca-Acara",
-            content: "Tambahkan kode QR kontak PIC langsung pada setiap magnetic sign agar pengunjung mudah menyimpan nomor penawaran.",
+            points: [
+              { topic: "Materi Display", detail: "Tambahkan kode QR kontak PIC langsung pada setiap magnetic sign agar pengunjung mudah menyimpan nomor penawaran." }
+            ],
             question: "Berapa estimasi biaya cetak ulang 20 unit magnetic sign dengan desain QR baru?",
             questionResolved: false,
             createdAt: "24 Agu 2026"
@@ -1271,12 +1426,26 @@
     // =========================================================================
     // 2. STATE GLOBAL & PENYIMPANAN LOKAL (BAWAAN KOSONG BERSIH UNTUK PUBLIK)
     // =========================================================================
+    function getOrCreateDeviceId() {
+      let devId = localStorage.getItem("ence_device_uid_v1");
+      if (!devId) {
+        devId = "dev-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+        localStorage.setItem("ence_device_uid_v1", devId);
+      }
+      return devId;
+    }
+
+    const CURRENT_DEVICE_ID = getOrCreateDeviceId();
+
     let state = {
       events: [],
       inventory: [],
       tags: [],
       checklistStates: {},
+      customSopTasks: [],
+      dismissedAiTasks: [],
       adminPin: "",
+      adminDeviceId: "",
       snapshots: []
     };
 
@@ -1291,13 +1460,32 @@
             items.push({
               id: "eval-migrated-" + evt.id,
               phase: "Pasca-Acara",
-              content: evt.evaluationNotes.trim(),
+              points: [{ topic: "", detail: evt.evaluationNotes.trim() }],
               question: "",
               questionResolved: false,
               createdAt: evt.dates || ""
             });
           }
           evt.evaluationItems = items;
+        } else {
+          evt.evaluationItems = evt.evaluationItems.map(item => {
+            if (!Array.isArray(item.points)) {
+              const lines = String(item.content || "")
+                .split(/\r?\n/)
+                .map(l => l.replace(/^[-•*]\s*/, "").trim())
+                .filter(Boolean);
+              item.points = lines.length > 0
+                ? lines.map(line => {
+                    const colonIdx = line.indexOf(":");
+                    if (colonIdx > 0 && colonIdx <= 35) {
+                      return { topic: line.slice(0, colonIdx).trim(), detail: line.slice(colonIdx + 1).trim() };
+                    }
+                    return { topic: "", detail: line };
+                  })
+                : [{ topic: "", detail: "" }];
+            }
+            return item;
+          });
         }
         return evt;
       });
@@ -1309,21 +1497,30 @@
         const savedInv = localStorage.getItem("ence_inventory_v3");
         const savedTags = localStorage.getItem("ence_tags_v3");
         const savedChecks = localStorage.getItem("ence_checks_v3");
+        const savedCustomSop = localStorage.getItem("ence_custom_sop_v3");
+        const savedDismissedAi = localStorage.getItem("ence_dismissed_ai_v3");
         const savedPin = localStorage.getItem("ence_admin_pin_v3");
+        const savedAdminDev = localStorage.getItem("ence_admin_device_v3");
         const savedSnaps = localStorage.getItem("ence_snapshots_v3");
 
         state.events = normalizeEventEvaluations(savedEvents ? JSON.parse(savedEvents) : []);
         state.inventory = savedInv ? JSON.parse(savedInv) : [];
         state.tags = savedTags ? JSON.parse(savedTags) : [];
         state.checklistStates = savedChecks ? JSON.parse(savedChecks) : {};
+        state.customSopTasks = savedCustomSop ? JSON.parse(savedCustomSop) : [];
+        state.dismissedAiTasks = savedDismissedAi ? JSON.parse(savedDismissedAi) : [];
         state.adminPin = savedPin || "";
+        state.adminDeviceId = savedAdminDev || "";
         state.snapshots = savedSnaps ? JSON.parse(savedSnaps) : [];
       } catch (e) {
         state.events = [];
         state.inventory = [];
         state.tags = [];
         state.checklistStates = {};
+        state.customSopTasks = [];
+        state.dismissedAiTasks = [];
         state.adminPin = "";
+        state.adminDeviceId = "";
         state.snapshots = [];
       }
       updateSecurityBadges();
@@ -1335,7 +1532,10 @@
         localStorage.setItem("ence_inventory_v3", JSON.stringify(state.inventory));
         localStorage.setItem("ence_tags_v3", JSON.stringify(state.tags));
         localStorage.setItem("ence_checks_v3", JSON.stringify(state.checklistStates));
+        localStorage.setItem("ence_custom_sop_v3", JSON.stringify(state.customSopTasks));
+        localStorage.setItem("ence_dismissed_ai_v3", JSON.stringify(state.dismissedAiTasks));
         localStorage.setItem("ence_admin_pin_v3", state.adminPin || "");
+        localStorage.setItem("ence_admin_device_v3", state.adminDeviceId || "");
         localStorage.setItem("ence_snapshots_v3", JSON.stringify(state.snapshots));
       } catch (e) {
         console.warn("Storage warning", e);
@@ -1362,7 +1562,11 @@
       if (state.snapshots.length > 5) {
         state.snapshots = state.snapshots.slice(0, 5);
       }
-      saveState(false);
+    }
+
+    function isPrimaryAdminDevice() {
+      if (!state.adminPin || !state.adminDeviceId) return true;
+      return state.adminDeviceId === CURRENT_DEVICE_ID;
     }
 
     function updateSecurityBadges() {
@@ -1371,7 +1575,7 @@
       if (pinIcon && pinText) {
         if (state.adminPin) {
           pinIcon.textContent = "🔒";
-          pinText.textContent = "PIN Aktif";
+          pinText.textContent = isPrimaryAdminDevice() ? "Admin Utama" : "Terkunci PIN";
         } else {
           pinIcon.textContent = "🔓";
           pinText.textContent = "Atur PIN";
@@ -1609,9 +1813,12 @@
             : pct >= 40
               ? "bg-[#0071E3]/10 text-[#0071E3]"
               : "bg-[#FF9500]/15 text-[#B25E00]";
-          const tierPill = p.tier === "Priority"
-            ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#0071E3]/10 text-[#0071E3]">Prioritas</span>`
-            : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-black/5 text-[#515154]">Standar</span>`;
+          let tierPill = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-black/5 text-[#515154]">Standar</span>`;
+          if (p.tier === "Priority") {
+            tierPill = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#0071E3]/10 text-[#0071E3]">Prioritas</span>`;
+          } else if (p.tier === "Watchlist") {
+            tierPill = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FF9500]/15 text-[#B25E00]">Watchlist</span>`;
+          }
           const prospectCount = Array.isArray(p.prospects) ? p.prospects.length : 0;
 
           return `
@@ -1624,15 +1831,15 @@
               <td class="py-3.5 px-4 text-xs text-[#1D1D1F]">${p.promo || "Reguler"}</td>
               <td class="py-3.5 px-4 text-xs font-medium text-[#515154]">${p.pic || "—"}</td>
               <td class="py-3.5 px-4 text-right text-xs font-medium text-[#86868B]">${formatIDRIndonesia(p.target)}</td>
-              <td class="py-3.5 px-4 text-right">
-                <div class="text-xs font-semibold text-[#1D1D1F]">${formatIDRIndonesia(p.achieved)}</div>
-                <div class="text-[11px] text-[#0071E3]">${prospectCount} prospek</div>
+              <td class="py-3.5 px-4 text-right text-xs font-semibold text-[#1D1D1F]">
+                <div>${formatIDRIndonesia(p.achieved)}</div>
+                <div class="text-[11px] text-[#86868B] font-normal">${prospectCount} prospek</div>
               </td>
               <td class="py-3.5 px-4 text-right">
                 <span class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold ${badgeClass}">${pct.toFixed(1)}%</span>
               </td>
               <td class="py-3.5 px-5 text-right">
-                <button type="button" onclick="openEditPartnerModal('${p.eventId}', ${p.partnerIndex})" class="px-3 py-1.5 rounded-full bg-[#F5F5F7] hover:bg-[#0071E3] hover:text-white text-xs font-semibold text-[#1D1D1F] transition-colors">
+                <button type="button" onclick="openEditPartnerModal('${p.eventId}', ${p.partnerIndex})" class="px-3 py-1 rounded-full bg-[#0071E3]/10 hover:bg-[#0071E3] text-[#0071E3] hover:text-white text-xs font-semibold transition-colors">
                   Prospek / Edit
                 </button>
               </td>
@@ -1642,232 +1849,156 @@
       }
 
       // Render Field Evaluation Notes & Open Questions
-      renderEvaluationNotesList(filteredEvents);
-    }
-
-    function renderEvaluationNotesList(filteredEvents) {
       const evalContainer = document.getElementById("evaluation-notes-list");
-      const allNotes = [];
+      const allEvalNotes = [];
       filteredEvents.forEach(evt => {
         (evt.evaluationItems || []).forEach((item, idx) => {
-          allNotes.push({ ...item, eventId: evt.id, eventName: evt.name, eventDates: evt.dates, noteIndex: idx });
+          allEvalNotes.push({
+            ...item,
+            eventId: evt.id,
+            eventName: evt.name,
+            eventDates: evt.dates,
+            noteIndex: idx
+          });
         });
       });
 
-      if (allNotes.length === 0) {
-        evalContainer.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-[#86868B]">Belum ada catatan evaluasi lapangan atau pertanyaan terbuka. Klik <strong>"+ Tambah Catatan Evaluasi"</strong> untuk mencatat temuan saat maupun pasca-acara.</div>`;
-        return;
-      }
-
-      evalContainer.innerHTML = allNotes.map(note => {
-        const phaseBadge = note.phase === "Saat Acara"
-          ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#0071E3]/10 text-[#0071E3]">Saat Acara</span>`
-          : `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#FF9500]/15 text-[#B25E00]">Pasca-Acara</span>`;
-
-        const questionBlock = note.question && note.question.trim() ? `
-          <div class="mt-2.5 p-3 rounded-xl ${note.questionResolved ? 'bg-[#34C759]/[0.08] border border-[#34C759]/25' : 'bg-[#0071E3]/[0.05] border border-[#0071E3]/20'}">
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <span class="text-[10px] font-bold uppercase tracking-wider ${note.questionResolved ? 'text-[#248A3D]' : 'text-[#0071E3]'}">
-                ${note.questionResolved ? '✓ Pertanyaan Terjawab' : '? Pertanyaan Dicari Jawabannya'}
-              </span>
-              <button type="button" onclick="toggleEvaluationQuestionStatus('${note.eventId}', ${note.noteIndex})" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white border border-black/10 hover:bg-black/5 text-[#1D1D1F] transition-colors">
-                ${note.questionResolved ? 'Tandai Belum Terjawab' : 'Tandai Terjawab'}
-              </button>
-            </div>
-            <p class="text-xs leading-relaxed ${note.questionResolved ? 'line-through text-[#86868B]' : 'text-[#1D1D1F] font-medium'}">${note.question}</p>
-          </div>
-        ` : "";
-
-        return `
-          <div class="p-4 rounded-xl bg-[#FAFAFC] border border-black/[0.06] flex flex-col justify-between gap-3">
-            <div>
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-[#1D1D1F]">${note.eventName}</span>
-                  ${phaseBadge}
-                </div>
-                <span class="text-[11px] text-[#86868B]">${note.createdAt || note.eventDates}</span>
-              </div>
-              <p class="text-xs text-[#515154] leading-relaxed">${note.content}</p>
-              ${questionBlock}
-            </div>
-
-            <div class="flex items-center justify-end gap-3 pt-2 border-t border-black/[0.05]">
-              <button type="button" onclick="openEditEvalNoteModal('${note.eventId}', ${note.noteIndex})" class="text-xs font-semibold text-[#0071E3] hover:underline">
-                ✎ Edit
-              </button>
-              <button type="button" onclick="deleteEvaluationNote('${note.eventId}', ${note.noteIndex})" class="text-xs font-semibold text-[#FF3B30] hover:underline">
-                Hapus
-              </button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function openAddEvalNoteModal() {
-      if (state.events.length === 0) {
-        showToast("Buat acara terlebih dahulu sebelum menambahkan catatan evaluasi.", "error");
-        switchTab("add-event");
-        return;
-      }
-      const evtSelect = document.getElementById("eval-modal-event-select");
-      evtSelect.innerHTML = state.events.map(e => `<option value="${e.id}">${e.name} (${e.dates})</option>`).join("");
-      const currentFilter = document.getElementById("event-filter-select").value;
-      if (currentFilter !== "all") {
-        evtSelect.value = currentFilter;
-      }
-
-      document.getElementById("eval-modal-title").textContent = "Tambah Catatan Evaluasi Lapangan";
-      document.getElementById("eval-modal-note-id").value = "";
-      document.getElementById("eval-modal-phase").value = "Saat Acara";
-      document.getElementById("eval-modal-content").value = "";
-      document.getElementById("eval-modal-question").value = "";
-      document.getElementById("eval-modal-question-resolved").checked = false;
-      document.getElementById("eval-note-modal").classList.remove("hidden");
-    }
-
-    function openEditEvalNoteModal(eventId, noteIndex) {
-      const evt = state.events.find(e => e.id === eventId);
-      if (!evt || !evt.evaluationItems || !evt.evaluationItems[noteIndex]) return;
-      const note = evt.evaluationItems[noteIndex];
-
-      const evtSelect = document.getElementById("eval-modal-event-select");
-      evtSelect.innerHTML = state.events.map(e => `<option value="${e.id}">${e.name} (${e.dates})</option>`).join("");
-      evtSelect.value = eventId;
-
-      document.getElementById("eval-modal-title").textContent = "Edit Catatan Evaluasi Lapangan";
-      document.getElementById("eval-modal-note-id").value = `${eventId}::${noteIndex}`;
-      document.getElementById("eval-modal-phase").value = note.phase || "Saat Acara";
-      document.getElementById("eval-modal-content").value = note.content || "";
-      document.getElementById("eval-modal-question").value = note.question || "";
-      document.getElementById("eval-modal-question-resolved").checked = !!note.questionResolved;
-      document.getElementById("eval-note-modal").classList.remove("hidden");
-    }
-
-    function closeEvalNoteModal() {
-      document.getElementById("eval-note-modal").classList.add("hidden");
-    }
-
-    function saveEvalNoteModal(e) {
-      e.preventDefault();
-      const targetEventId = document.getElementById("eval-modal-event-select").value;
-      const targetEvt = state.events.find(ev => ev.id === targetEventId);
-      if (!targetEvt) return;
-
-      const phase = document.getElementById("eval-modal-phase").value;
-      const content = document.getElementById("eval-modal-content").value.trim();
-      const question = document.getElementById("eval-modal-question").value.trim();
-      const questionResolved = document.getElementById("eval-modal-question-resolved").checked;
-      const editRef = document.getElementById("eval-modal-note-id").value;
-
-      if (!Array.isArray(targetEvt.evaluationItems)) {
-        targetEvt.evaluationItems = [];
-      }
-
-      if (editRef) {
-        const [origEvtId, origIdxStr] = editRef.split("::");
-        const origIdx = Number(origIdxStr);
-        const origEvt = state.events.find(ev => ev.id === origEvtId);
-
-        if (origEvt && origEvt.evaluationItems && origEvt.evaluationItems[origIdx]) {
-          const existing = origEvt.evaluationItems[origIdx];
-          if (origEvtId === targetEventId) {
-            origEvt.evaluationItems[origIdx] = {
-              ...existing,
-              phase,
-              content,
-              question,
-              questionResolved
-            };
-          } else {
-            origEvt.evaluationItems.splice(origIdx, 1);
-            targetEvt.evaluationItems.unshift({
-              ...existing,
-              phase,
-              content,
-              question,
-              questionResolved
-            });
-          }
-        }
-        showToast("Catatan evaluasi lapangan diperbarui!");
+      if (allEvalNotes.length === 0) {
+        evalContainer.innerHTML = `<div class="col-span-full text-center py-6 text-xs text-[#86868B]">Belum ada catatan evaluasi lapangan. Klik <strong>"+ Tambah Catatan Evaluasi"</strong> di kanan atas kartu ini untuk mencatat poin evaluasi dan pertanyaan lapangan.</div>`;
       } else {
-        targetEvt.evaluationItems.unshift({
-          id: "eval-" + Date.now(),
-          phase,
-          content,
-          question,
-          questionResolved,
-          createdAt: new Date().toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })
-        });
-        showToast(`Catatan evaluasi ditambahkan ke "${targetEvt.name}"!`);
+        evalContainer.innerHTML = allEvalNotes.map(note => {
+          const phaseBadge = note.phase === "Saat Acara"
+            ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#0071E3]/10 text-[#0071E3]">Saat Acara</span>`
+            : `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#FF9500]/15 text-[#B25E00]">Pasca-Acara</span>`;
+
+          const questionBlock = note.question ? `
+            <div class="mt-3 p-2.5 rounded-xl ${note.questionResolved ? 'bg-[#34C759]/10 border border-[#34C759]/25' : 'bg-[#0071E3]/[0.05] border border-[#0071E3]/20'}">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider ${note.questionResolved ? 'text-[#248A3D]' : 'text-[#0071E3]'}">
+                  ${note.questionResolved ? '✓ Pertanyaan Terjawab' : '? Pertanyaan Dicari Jawabannya'}
+                </span>
+                <button type="button" onclick="toggleEvaluationQuestionStatus('${note.eventId}', ${note.noteIndex})" class="text-[10px] font-semibold underline ${note.questionResolved ? 'text-[#248A3D]' : 'text-[#0071E3]'}">
+                  ${note.questionResolved ? 'Buka Lagi' : 'Tandai Terjawab'}
+                </button>
+              </div>
+              <p class="text-xs text-[#1D1D1F] leading-relaxed">${note.question}</p>
+            </div>
+          ` : "";
+
+          const pointsHtml = (note.points && note.points.length > 0)
+            ? `<ul class="space-y-2 mt-1">${note.points.map(pt => `
+                <li class="flex items-start gap-2 text-xs text-[#515154] leading-relaxed">
+                  <span class="text-[#0071E3] font-bold mt-0.5 shrink-0">•</span>
+                  <div>
+                    ${pt.topic ? `<strong class="text-[#1D1D1F]">${pt.topic}:</strong> ` : ""}
+                    <span>${pt.detail}</span>
+                  </div>
+                </li>
+              `).join("")}</ul>`
+            : `<p class="text-xs text-[#515154] leading-relaxed">${note.content || ""}</p>`;
+
+          return `
+            <div class="p-4 rounded-xl bg-[#FAFAFC] border border-black/[0.06] flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2 pb-2 border-b border-black/[0.05]">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-[#1D1D1F]">${note.eventName}</span>
+                    ${phaseBadge}
+                  </div>
+                  <span class="text-[11px] text-[#86868B]">${note.createdAt || note.eventDates}</span>
+                </div>
+                ${pointsHtml}
+                ${questionBlock}
+              </div>
+
+              <div class="flex items-center justify-end gap-3 pt-2 border-t border-black/[0.05]">
+                <button type="button" onclick="openEditEvalNoteModal('${note.eventId}', ${note.noteIndex})" class="text-xs font-semibold text-[#0071E3] hover:underline">
+                  ✎ Edit Poin
+                </button>
+                <button type="button" onclick="deleteEvaluationNote('${note.eventId}', ${note.noteIndex})" class="text-xs font-semibold text-[#FF3B30] hover:underline">
+                  Hapus
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
       }
-
-      saveState();
-      closeEvalNoteModal();
-      renderDashboard();
-    }
-
-    function toggleEvaluationQuestionStatus(eventId, noteIndex) {
-      const evt = state.events.find(e => e.id === eventId);
-      if (!evt || !evt.evaluationItems || !evt.evaluationItems[noteIndex]) return;
-      evt.evaluationItems[noteIndex].questionResolved = !evt.evaluationItems[noteIndex].questionResolved;
-      saveState();
-      renderDashboard();
-      showToast(evt.evaluationItems[noteIndex].questionResolved ? "Pertanyaan ditandai terjawab." : "Pertanyaan dibuka kembali.");
-    }
-
-    function deleteEvaluationNote(eventId, noteIndex) {
-      const evt = state.events.find(e => e.id === eventId);
-      if (!evt || !evt.evaluationItems || !evt.evaluationItems[noteIndex]) return;
-      createAutoSnapshot(`Sebelum hapus catatan evaluasi ${evt.name}`);
-      evt.evaluationItems.splice(noteIndex, 1);
-      saveState();
-      renderDashboard();
-      showToast("Catatan evaluasi dihapus.");
     }
 
     function renderToolsRealizationCard(filteredEvents, totalUsed, totalPlanned, effPct) {
-      document.getElementById("tools-realization-summary-pill").textContent = `${totalUsed} / ${totalPlanned} Unit Terpakai (${effPct.toFixed(1)}%)`;
+      const pill = document.getElementById("tools-realization-summary-pill");
+      if (pill) {
+        pill.textContent = `${totalUsed} / ${totalPlanned} Unit Terpakai (${effPct.toFixed(1)}%)`;
+      }
+
       const container = document.getElementById("tools-realization-container");
+      if (!container) return;
 
       const items = [];
       filteredEvents.forEach(evt => {
-        (evt.plannedTools || []).forEach((pt, idx) => {
-          items.push({ ...pt, eventId: evt.id, eventName: evt.name, toolIndex: idx });
+        (evt.plannedTools || []).forEach((t, idx) => {
+          items.push({ ...t, eventId: evt.id, eventName: evt.name, toolIndex: idx });
         });
       });
 
       if (items.length === 0) {
-        container.innerHTML = `<div class="col-span-full text-center py-6 text-xs text-[#86868B]">Belum ada rencana pemakaian tools pada acara terpilih. Atur rencana tools saat membuat acara baru.</div>`;
+        container.innerHTML = `<div class="col-span-full text-center py-6 text-xs text-[#86868B]">Belum ada rencana pemakaian tools pada cakupan acara ini. Klik tombol <strong>+ Tambah Tools</strong> di kanan atas untuk menambahkan alat.</div>`;
         return;
       }
 
       container.innerHTML = items.map(item => {
         const pct = item.planned > 0 ? Math.min(100, Math.round((item.used / item.planned) * 100)) : 0;
+        const hasPhoto = !!item.photoData;
+        const hasVideo = !!item.videoUrl;
+        const hasLoc = !!item.locationNote;
+
+        const mediaPreviewHtml = (hasPhoto || hasVideo || hasLoc) ? `
+          <div class="mt-1 p-2 rounded-lg bg-white border border-black/[0.06] flex items-center gap-2.5">
+            ${hasPhoto ? `
+              <button type="button" onclick="openMediaLightbox('${item.eventId}', ${item.toolIndex})" class="w-12 h-12 rounded-lg overflow-hidden shrink-0 border border-black/10 relative group">
+                <img src="${item.photoData}" alt="${item.name}" class="w-full h-full object-cover" />
+                <span class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-[10px] font-bold">Lihat</span>
+              </button>
+            ` : ""}
+            <div class="flex-1 min-w-0">
+              ${hasLoc ? `<div class="text-[11px] font-medium text-[#1D1D1F] truncate" title="${item.locationNote}">📍 ${item.locationNote}</div>` : ""}
+              <div class="flex flex-wrap items-center gap-2 mt-0.5">
+                ${hasPhoto ? `<button type="button" onclick="openMediaLightbox('${item.eventId}', ${item.toolIndex})" class="text-[10px] font-semibold text-[#0071E3] hover:underline">🖼 Pratinjau Foto</button>` : ""}
+                ${hasVideo ? `<a href="${item.videoUrl}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-semibold text-[#34C759] hover:underline">🎥 Buka Video</a>` : ""}
+              </div>
+            </div>
+          </div>
+        ` : "";
+
         return `
           <div class="p-3.5 rounded-xl bg-[#FAFAFC] border border-black/[0.06] flex flex-col justify-between gap-2.5">
-            <div>
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <div class="text-xs font-bold text-[#1D1D1F]">${item.name}</div>
-                  <div class="text-[11px] text-[#86868B]">${item.eventName}</div>
-                </div>
-                <span class="text-xs font-bold text-[#0071E3]">${pct}%</span>
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-[#1D1D1F] truncate">${item.name}</div>
+                <div class="text-[11px] text-[#86868B] truncate">${item.eventName}</div>
               </div>
-              <div class="w-full h-1.5 bg-black/5 rounded-full mt-2 overflow-hidden">
-                <div class="bg-[#0071E3] h-full rounded-full transition-all" style="width: ${pct}%"></div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#0071E3]/10 text-[#0071E3]">${pct}%</span>
+                <button type="button" onclick="deleteEventPlannedTool('${item.eventId}', ${item.toolIndex})" title="Hapus tools dari acara ini" class="w-6 h-6 rounded-full hover:bg-[#FF3B30]/10 text-[#86868B] hover:text-[#FF3B30] flex items-center justify-center text-xs transition-colors">
+                  🗑
+                </button>
               </div>
             </div>
 
-            <div class="flex items-center justify-between pt-1.5 border-t border-black/[0.05] text-xs">
-              <span class="text-[#86868B]">Rencana: <strong class="text-[#1D1D1F]">${item.planned}</strong></span>
+            ${mediaPreviewHtml}
+
+            <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-black/[0.05]">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] text-[#515154]">Rencana: <strong>${item.planned}</strong></span>
+                <button type="button" onclick="openToolMediaModal('${item.eventId}', ${item.toolIndex})" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white border border-black/10 hover:border-[#0071E3] text-[#1D1D1F] hover:text-[#0071E3] transition-colors">
+                  ${(hasPhoto || hasVideo) ? "✎ Foto/Video" : "+ Foto/Video"}
+                </button>
+              </div>
               <div class="flex items-center gap-1.5">
-                <span class="text-[#86868B]">Terpakai:</span>
-                <button type="button" onclick="adjustEventToolUsage('${item.eventId}', ${item.toolIndex}, -1)" class="w-6 h-6 rounded-lg bg-white border border-black/10 font-bold hover:bg-black/5">−</button>
-                <span class="font-bold text-[#1D1D1F] w-6 text-center">${item.used}</span>
-                <button type="button" onclick="adjustEventToolUsage('${item.eventId}', ${item.toolIndex}, 1)" class="w-6 h-6 rounded-lg bg-white border border-black/10 font-bold hover:bg-black/5">+</button>
+                <label class="text-[11px] text-[#515154]">Pakai:</label>
+                <input type="number" min="0" max="${item.planned}" value="${item.used}"
+                  onchange="updateToolUsedCount('${item.eventId}', ${item.toolIndex}, this.value)"
+                  class="apple-input bg-white w-14 px-1.5 py-1 text-xs font-bold text-center border border-black/10" />
               </div>
             </div>
           </div>
@@ -1875,31 +2006,286 @@
       }).join("");
     }
 
-    function adjustEventToolUsage(eventId, toolIndex, delta) {
+    function deleteEventPlannedTool(eventId, toolIndex) {
+      const evt = state.events.find(e => e.id === eventId);
+      if (!evt || !evt.plannedTools || !evt.plannedTools[toolIndex]) return;
+      const removed = evt.plannedTools.splice(toolIndex, 1);
+      saveState();
+      renderDashboard();
+      showToast(`Tools "${removed[0] ? removed[0].name : ""}" dihapus dari ${evt.name}.`);
+    }
+
+    // Lightweight Client-Side Image Compression & Media Documentation Handlers
+    let tempCompressedToolPhoto = "";
+
+    function openToolMediaModal(eventId, toolIndex) {
       const evt = state.events.find(e => e.id === eventId);
       if (!evt || !evt.plannedTools || !evt.plannedTools[toolIndex]) return;
       const tool = evt.plannedTools[toolIndex];
-      const nextVal = Math.max(0, Math.min(tool.planned, Number(tool.used || 0) + delta));
-      tool.used = nextVal;
+
+      document.getElementById("tool-media-event-id").value = eventId;
+      document.getElementById("tool-media-index").value = toolIndex;
+      document.getElementById("tool-media-modal-title").textContent = `Letak Pemasangan: ${tool.name}`;
+      document.getElementById("tool-media-modal-sub").textContent = `${evt.name} • Foto dikompresi otomatis (~45 KB)`;
+      document.getElementById("tool-media-location").value = tool.locationNote || "";
+      document.getElementById("tool-media-video-url").value = tool.videoUrl || "";
+      document.getElementById("tool-media-photo-input").value = "";
+
+      tempCompressedToolPhoto = tool.photoData || "";
+      updateToolMediaPhotoPreview();
+      document.getElementById("tool-media-modal").classList.remove("hidden");
+    }
+
+    function closeToolMediaModal() {
+      document.getElementById("tool-media-modal").classList.add("hidden");
+    }
+
+    function updateToolMediaPhotoPreview() {
+      const box = document.getElementById("tool-media-photo-preview-box");
+      const img = document.getElementById("tool-media-photo-preview");
+      const sizeEl = document.getElementById("tool-media-photo-size");
+      const clearBtn = document.getElementById("tool-media-clear-photo-btn");
+
+      if (tempCompressedToolPhoto) {
+        img.src = tempCompressedToolPhoto;
+        const approxKb = Math.max(1, Math.round((tempCompressedToolPhoto.length * 3) / 4 / 1024));
+        sizeEl.textContent = `Terkompresi: ~${approxKb} KB`;
+        box.classList.remove("hidden");
+        clearBtn.classList.remove("hidden");
+      } else {
+        img.src = "";
+        box.classList.add("hidden");
+        clearBtn.classList.add("hidden");
+      }
+    }
+
+    function clearToolMediaPhoto() {
+      tempCompressedToolPhoto = "";
+      document.getElementById("tool-media-photo-input").value = "";
+      updateToolMediaPhotoPreview();
+    }
+
+    function handleToolPhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const maxDim = 640;
+          let width = img.width;
+          let height = img.height;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+
+          // Compress to lightweight JPEG (0.62 quality -> ~35-65 KB)
+          tempCompressedToolPhoto = canvas.toDataURL("image/jpeg", 0.62);
+          updateToolMediaPhotoPreview();
+          showToast("Foto berhasil dikompresi ringan!");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveToolMediaModal(e) {
+      e.preventDefault();
+      const eventId = document.getElementById("tool-media-event-id").value;
+      const toolIndex = Number(document.getElementById("tool-media-index").value);
+      const evt = state.events.find(ev => ev.id === eventId);
+      if (!evt || !evt.plannedTools || !evt.plannedTools[toolIndex]) return;
+
+      evt.plannedTools[toolIndex].locationNote = document.getElementById("tool-media-location").value.trim();
+      evt.plannedTools[toolIndex].photoData = tempCompressedToolPhoto;
+      evt.plannedTools[toolIndex].videoUrl = document.getElementById("tool-media-video-url").value.trim();
+
+      saveState();
+      closeToolMediaModal();
+      renderDashboard();
+      showToast("Dokumentasi letak tools berhasil disimpan!");
+    }
+
+    function openMediaLightbox(eventId, toolIndex) {
+      const evt = state.events.find(e => e.id === eventId);
+      if (!evt || !evt.plannedTools || !evt.plannedTools[toolIndex]) return;
+      const tool = evt.plannedTools[toolIndex];
+
+      document.getElementById("lightbox-title").textContent = `${tool.name} (${evt.name})`;
+      document.getElementById("lightbox-subtitle").textContent = tool.locationNote ? `📍 Titik Pemasangan: ${tool.locationNote}` : "Dokumentasi Letak Pemasangan";
+
+      const body = document.getElementById("lightbox-body");
+      let html = "";
+      if (tool.photoData) {
+        html += `<img src="${tool.photoData}" alt="${tool.name}" class="max-h-[60vh] w-auto rounded-xl object-contain" />`;
+      }
+      if (tool.videoUrl) {
+        html += `<a href="${tool.videoUrl}" target="_blank" rel="noopener noreferrer" class="mt-3 px-4 py-2 rounded-full bg-[#0071E3] text-white text-xs font-semibold">🎥 Buka Tautan Video Lokasi</a>`;
+      }
+      body.innerHTML = html || `<p class="text-xs text-white/70 py-8">Tidak ada media tersimpan.</p>`;
+      document.getElementById("media-lightbox-modal").classList.remove("hidden");
+    }
+
+    function closeMediaLightbox() {
+      document.getElementById("media-lightbox-modal").classList.add("hidden");
+    }
+
+    function updateToolUsedCount(eventId, toolIndex, rawVal) {
+      const evt = state.events.find(e => e.id === eventId);
+      if (!evt || !evt.plannedTools || !evt.plannedTools[toolIndex]) return;
+      const tool = evt.plannedTools[toolIndex];
+      const val = Math.max(0, Math.min(Number(tool.planned || 0), Number(rawVal) || 0));
+      tool.used = val;
       saveState();
       renderDashboard();
+      showToast(`Realisasi ${tool.name} diperbarui (${val}/${tool.planned}).`);
+    }
+
+    function openAddEventToolModal() {
+      if (state.events.length === 0) {
+        showToast("Buat acara terlebih dahulu di menu Tambah Acara.", "error");
+        switchTab("add-event");
+        return;
+      }
+      if (state.inventory.length === 0) {
+        showToast("Tambahkan stok barang terlebih dahulu di menu Alat & Aset.", "error");
+        switchTab("tools");
+        return;
+      }
+
+      const evtSelect = document.getElementById("event-tool-event-select");
+      const currentFilter = document.getElementById("event-filter-select").value;
+      evtSelect.innerHTML = state.events.map(e => `<option value="${e.id}">${e.name} (${e.dates})</option>`).join("");
+      if (currentFilter !== "all") {
+        evtSelect.value = currentFilter;
+      }
+
+      const invSelect = document.getElementById("event-tool-inv-select");
+      invSelect.innerHTML = state.inventory.map(item =>
+        `<option value="${item.id}" data-max="${item.available}">${item.name} (Tersedia: ${item.available} ${item.unit})</option>`
+      ).join("");
+
+      syncEventToolModalMax();
+      document.getElementById("add-event-tool-modal").classList.remove("hidden");
+    }
+
+    function closeAddEventToolModal() {
+      document.getElementById("add-event-tool-modal").classList.add("hidden");
+    }
+
+    function syncEventToolModalMax() {
+      const invSelect = document.getElementById("event-tool-inv-select");
+      const opt = invSelect.options[invSelect.selectedIndex];
+      const maxVal = Number(opt ? opt.getAttribute("data-max") : 0) || 0;
+      const plannedInput = document.getElementById("event-tool-planned");
+      const usedInput = document.getElementById("event-tool-used");
+      const hintEl = document.getElementById("event-tool-max-hint");
+      const submitBtn = document.getElementById("save-event-tool-btn");
+
+      plannedInput.max = Math.max(1, maxVal);
+      plannedInput.disabled = maxVal === 0;
+      usedInput.disabled = maxVal === 0;
+      submitBtn.disabled = maxVal === 0;
+      submitBtn.classList.toggle("opacity-50", maxVal === 0);
+
+      if (maxVal > 0) {
+        plannedInput.value = 1;
+        usedInput.max = 1;
+        usedInput.value = 1;
+      } else {
+        plannedInput.value = 0;
+        usedInput.value = 0;
+      }
+      hintEl.textContent = `Maksimal sesuai stok: ${maxVal}`;
+    }
+
+    function enforceEventToolModalLimit() {
+      const invSelect = document.getElementById("event-tool-inv-select");
+      const opt = invSelect.options[invSelect.selectedIndex];
+      const maxVal = Number(opt ? opt.getAttribute("data-max") : 0) || 0;
+      const plannedInput = document.getElementById("event-tool-planned");
+      const usedInput = document.getElementById("event-tool-used");
+
+      let plannedVal = Math.max(1, Number(plannedInput.value) || 1);
+      if (plannedVal > maxVal) {
+        plannedVal = maxVal;
+        plannedInput.value = maxVal;
+        showToast(`Jumlah dibatasi maksimal ${maxVal} sesuai stok tersedia.`, "error");
+      }
+
+      usedInput.max = plannedVal;
+      let usedVal = Math.max(0, Number(usedInput.value) || 0);
+      if (usedVal > plannedVal) {
+        usedVal = plannedVal;
+        usedInput.value = plannedVal;
+      }
+    }
+
+    function saveNewEventToolModal(e) {
+      e.preventDefault();
+      const evtId = document.getElementById("event-tool-event-select").value;
+      const invId = document.getElementById("event-tool-inv-select").value;
+      const evt = state.events.find(ev => ev.id === evtId);
+      const invItem = state.inventory.find(i => i.id === invId);
+      if (!evt || !invItem) return;
+
+      const addPlanned = Math.min(invItem.available, Math.max(1, Number(document.getElementById("event-tool-planned").value) || 0));
+      const addUsed = Math.min(addPlanned, Math.max(0, Number(document.getElementById("event-tool-used").value) || 0));
+
+      if (addPlanned <= 0) {
+        showToast("Stok alat yang dipilih sedang kosong (0).", "error");
+        return;
+      }
+
+      if (!evt.plannedTools) evt.plannedTools = [];
+      const existingTool = evt.plannedTools.find(t => t.invId === invItem.id);
+      if (existingTool) {
+        const nextPlanned = Math.min(invItem.available, Number(existingTool.planned || 0) + addPlanned);
+        existingTool.planned = nextPlanned;
+        existingTool.used = Math.min(nextPlanned, Number(existingTool.used || 0) + addUsed);
+      } else {
+        evt.plannedTools.push({
+          invId: invItem.id,
+          name: invItem.name,
+          planned: addPlanned,
+          used: addUsed
+        });
+      }
+
+      saveState();
+      closeAddEventToolModal();
+      renderDashboard();
+      showToast(`${invItem.name} (+${addPlanned} unit) ditambahkan ke ${evt.name}!`);
     }
 
     // =========================================================================
-    // 6. MODAL TAMBAH BOOTH MITRA & PROSPEK CALON CUSTOMER
+    // 6. MODAL BOOTH MITRA, PROSPEK CALON CUSTOMER & CATATAN EVALUASI
     // =========================================================================
     function openAddPartnerModal() {
       if (state.events.length === 0) {
-        showToast("Buat acara terlebih dahulu sebelum menambahkan booth mitra.", "error");
+        showToast("Buat acara terlebih dahulu di menu Tambah Acara.", "error");
         switchTab("add-event");
         return;
       }
       const evtSelect = document.getElementById("new-partner-event-select");
-      evtSelect.innerHTML = state.events.map(e => `<option value="${e.id}">${e.name} (${e.dates})</option>`).join("");
       const currentFilter = document.getElementById("event-filter-select").value;
+      evtSelect.innerHTML = state.events.map(e => `<option value="${e.id}">${e.name} (${e.dates})</option>`).join("");
       if (currentFilter !== "all") {
         evtSelect.value = currentFilter;
       }
+
       document.getElementById("new-partner-name").value = "";
       document.getElementById("new-partner-category").value = "";
       document.getElementById("new-partner-tier").value = "Priority";
@@ -1915,17 +2301,18 @@
 
     function saveNewPartnerModal(e) {
       e.preventDefault();
-      const eventId = document.getElementById("new-partner-event-select").value;
-      const evt = state.events.find(ev => ev.id === eventId);
+      const evtId = document.getElementById("new-partner-event-select").value;
+      const evt = state.events.find(ev => ev.id === evtId);
       if (!evt) return;
 
       const name = document.getElementById("new-partner-name").value.trim();
       const category = document.getElementById("new-partner-category").value.trim() || "Peserta Pameran";
       const tier = document.getElementById("new-partner-tier").value;
-      const pic = document.getElementById("new-partner-pic").value.trim() || "Tim Lapangan";
+      const pic = document.getElementById("new-partner-pic").value.trim() || "—";
       const target = parseCurrencyValue(document.getElementById("new-partner-target").value);
       const promo = document.getElementById("new-partner-promo").value.trim() || "Reguler";
 
+      if (!evt.partners) evt.partners = [];
       evt.partners.push({
         name,
         category,
@@ -1945,25 +2332,25 @@
 
     function openEditPartnerModal(eventId, partnerIndex) {
       const evt = state.events.find(e => e.id === eventId);
-      if (!evt || !evt.partners[partnerIndex]) return;
+      if (!evt || !evt.partners || !evt.partners[partnerIndex]) return;
       const p = evt.partners[partnerIndex];
 
       document.getElementById("edit-partner-event-id").value = eventId;
       document.getElementById("edit-partner-index").value = partnerIndex;
       document.getElementById("edit-p-name").value = p.name || "";
-      document.getElementById("edit-p-tier").value = p.tier || "Priority";
+      document.getElementById("edit-p-tier").value = p.tier || "Standard";
       document.getElementById("edit-p-pic").value = p.pic || "";
       document.getElementById("edit-p-category").value = p.category || "";
       document.getElementById("edit-p-promo").value = p.promo || "";
-      document.getElementById("edit-p-target").value = formatNumberWithCommas(p.target || 0);
+      document.getElementById("edit-p-target").value = formatNumberWithCommas(p.target);
 
       const container = document.getElementById("prospect-rows-container");
       container.innerHTML = "";
-      const existingProspects = Array.isArray(p.prospects) ? p.prospects : [];
-      if (existingProspects.length > 0) {
-        existingProspects.forEach(pr => addProspectModalRow(pr));
-      } else {
+      const prospects = Array.isArray(p.prospects) ? p.prospects : [];
+      if (prospects.length === 0) {
         addProspectModalRow();
+      } else {
+        prospects.forEach(pr => addProspectModalRow(pr));
       }
       recalculateProspectModalTotal();
       document.getElementById("edit-partner-modal").classList.remove("hidden");
@@ -1976,40 +2363,35 @@
     function addProspectModalRow(prefill = {}) {
       const container = document.getElementById("prospect-rows-container");
       const row = document.createElement("div");
-      row.className = "prospect-item-row bg-white p-2.5 rounded-xl border border-black/[0.06] space-y-2";
-      const formattedAmt = prefill.amount ? formatNumberWithCommas(prefill.amount) : "";
+      row.className = "prospect-modal-row p-2.5 rounded-xl bg-white border border-black/[0.06] grid grid-cols-1 sm:grid-cols-12 gap-2 items-center";
       row.innerHTML = `
-        <div class="grid grid-cols-12 gap-2 items-center">
-          <div class="col-span-6">
-            <input type="text" placeholder="Nama Calon Customer *" value="${prefill.customer || ""}" class="pr-customer apple-input w-full px-2.5 py-1.5 text-xs" />
-          </div>
-          <div class="col-span-5">
-            <input type="text" inputmode="numeric" placeholder="Nominal (Rp)" value="${formattedAmt}" oninput="formatCurrencyInput(this); recalculateProspectModalTotal();" class="pr-amount apple-input w-full px-2.5 py-1.5 text-xs text-right font-semibold" />
-          </div>
-          <div class="col-span-1 flex justify-center">
-            <button type="button" onclick="this.closest('.prospect-item-row').remove(); recalculateProspectModalTotal();" class="text-[#86868B] hover:text-[#FF3B30] p-1" title="Hapus prospek">
-              ✕
-            </button>
-          </div>
+        <div class="sm:col-span-4">
+          <input type="text" placeholder="Nama Calon Customer" value="${prefill.customer || ""}" class="pr-customer apple-input w-full px-2.5 py-1.5 text-xs" />
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <div>
-            <input type="tel" placeholder="No. HP / WhatsApp (cth. 0812...)" value="${prefill.phone || ""}" class="pr-phone apple-input w-full px-2.5 py-1.5 text-xs" />
-          </div>
-          <div>
-            <input type="text" placeholder="Kebutuhan / Produk yang diminati" value="${prefill.need || ""}" class="pr-need apple-input w-full px-2.5 py-1.5 text-xs" />
-          </div>
+        <div class="sm:col-span-3">
+          <input type="text" placeholder="No. HP / WA" value="${prefill.phone || ""}" class="pr-phone apple-input w-full px-2.5 py-1.5 text-xs" />
+        </div>
+        <div class="sm:col-span-2">
+          <input type="text" placeholder="Kebutuhan" value="${prefill.need || ""}" class="pr-need apple-input w-full px-2.5 py-1.5 text-xs" />
+        </div>
+        <div class="sm:col-span-2">
+          <input type="text" inputmode="numeric" placeholder="Nominal (Rp)" value="${formatNumberWithCommas(prefill.amount)}"
+            oninput="formatCurrencyInput(this); recalculateProspectModalTotal()"
+            class="pr-amount apple-input w-full px-2.5 py-1.5 text-xs font-semibold text-right" />
+        </div>
+        <div class="sm:col-span-1 flex justify-end">
+          <button type="button" onclick="this.closest('.prospect-modal-row').remove(); recalculateProspectModalTotal()" class="text-[#86868B] hover:text-[#FF3B30] p-1" title="Hapus prospek">✕</button>
         </div>
       `;
       container.appendChild(row);
     }
 
     function recalculateProspectModalTotal() {
-      let total = 0;
-      document.querySelectorAll(".prospect-item-row .pr-amount").forEach(inp => {
-        total += parseCurrencyValue(inp.value);
+      let sum = 0;
+      document.querySelectorAll(".prospect-modal-row").forEach(row => {
+        sum += parseCurrencyValue(row.querySelector(".pr-amount").value);
       });
-      document.getElementById("prospect-total-preview").textContent = formatIDRIndonesia(total);
+      document.getElementById("prospect-total-preview").textContent = formatIDRIndonesia(sum);
     }
 
     function saveEditedPartner(e) {
@@ -2017,23 +2399,23 @@
       const eventId = document.getElementById("edit-partner-event-id").value;
       const partnerIndex = Number(document.getElementById("edit-partner-index").value);
       const evt = state.events.find(ev => ev.id === eventId);
-      if (!evt || !evt.partners[partnerIndex]) return;
+      if (!evt || !evt.partners || !evt.partners[partnerIndex]) return;
 
-      const updatedProspects = [];
+      const prospects = [];
       let totalAchieved = 0;
-      document.querySelectorAll(".prospect-item-row").forEach(row => {
-        const cust = row.querySelector(".pr-customer").value.trim();
+      document.querySelectorAll(".prospect-modal-row").forEach(row => {
+        const customer = row.querySelector(".pr-customer").value.trim();
         const phone = row.querySelector(".pr-phone").value.trim();
         const need = row.querySelector(".pr-need").value.trim();
-        const amt = parseCurrencyValue(row.querySelector(".pr-amount").value);
-        if (cust || phone || need || amt > 0) {
-          updatedProspects.push({
-            customer: cust || "Calon Customer",
+        const amount = parseCurrencyValue(row.querySelector(".pr-amount").value);
+        if (customer || amount > 0) {
+          prospects.push({
+            customer: customer || "Calon Customer",
             phone,
             need,
-            amount: amt
+            amount
           });
-          totalAchieved += amt;
+          totalAchieved += amount;
         }
       });
 
@@ -2041,56 +2423,477 @@
         ...evt.partners[partnerIndex],
         name: document.getElementById("edit-p-name").value.trim(),
         tier: document.getElementById("edit-p-tier").value,
-        pic: document.getElementById("edit-p-pic").value.trim() || "Tim Lapangan",
-        category: document.getElementById("edit-p-category").value.trim() || "Peralatan Industri",
+        pic: document.getElementById("edit-p-pic").value.trim() || "—",
+        category: document.getElementById("edit-p-category").value.trim() || "Peserta Pameran",
         promo: document.getElementById("edit-p-promo").value.trim() || "Reguler",
         target: parseCurrencyValue(document.getElementById("edit-p-target").value),
         achieved: totalAchieved,
-        prospects: updatedProspects
+        prospects
       };
 
       saveState();
       closeEditPartnerModal();
       renderDashboard();
-      showToast("Data mitra & akumulasi prospek disimpan!");
+      showToast("Data mitra & akumulasi prospek berhasil disimpan!");
     }
 
     function deleteSinglePartnerFromModal() {
       const eventId = document.getElementById("edit-partner-event-id").value;
       const partnerIndex = Number(document.getElementById("edit-partner-index").value);
       const evt = state.events.find(ev => ev.id === eventId);
-      if (!evt || !evt.partners[partnerIndex]) return;
-      createAutoSnapshot(`Sebelum hapus mitra ${evt.partners[partnerIndex].name}`);
-      evt.partners.splice(partnerIndex, 1);
+      if (!evt || !evt.partners) return;
+      const removed = evt.partners.splice(partnerIndex, 1);
       saveState();
       closeEditPartnerModal();
       renderDashboard();
-      showToast("Booth mitra dihapus.");
+      showToast(`Mitra "${removed[0] ? removed[0].name : ""}" dihapus.`);
+    }
+
+    // Evaluation Notes Modal Handlers
+    function insertTrendingEvalPreset(topic, detail) {
+      const rows = document.querySelectorAll(".eval-point-modal-row");
+      for (const row of rows) {
+        const tVal = row.querySelector(".ep-topic").value.trim();
+        const dVal = row.querySelector(".ep-detail").value.trim();
+        if (!dVal) {
+          row.querySelector(".ep-topic").value = topic;
+          row.querySelector(".ep-detail").value = detail;
+          showToast(`Poin "${topic}" disisipkan.`);
+          return;
+        }
+      }
+      addEvalPointModalRow({ topic, detail });
+      showToast(`Poin "${topic}" ditambahkan.`);
+    }
+
+    function addEvalPointModalRow(prefill = {}) {
+      const container = document.getElementById("eval-modal-points-container");
+      const row = document.createElement("div");
+      row.className = "eval-point-modal-row p-2.5 rounded-xl bg-[#FAFAFC] border border-black/[0.06] space-y-1.5";
+      row.innerHTML = `
+        <div class="flex items-center gap-2">
+          <input type="text" placeholder="Topik / Kategori Poin (cth. Kondisi Booth Supplier)" value="${prefill.topic || ""}" class="ep-topic apple-input bg-white flex-1 px-2.5 py-1.5 text-xs font-semibold" />
+          <button type="button" onclick="this.closest('.eval-point-modal-row').remove()" class="text-[#86868B] hover:text-[#FF3B30] px-1.5 text-xs" title="Hapus poin">✕</button>
+        </div>
+        <textarea rows="2" placeholder="Uraian temuan lapangan..." class="ep-detail apple-input bg-white w-full px-2.5 py-1.5 text-xs leading-relaxed">${prefill.detail || ""}</textarea>
+      `;
+      container.appendChild(row);
+    }
+
+    function openAddEvalNoteModal() {
+      if (state.events.length === 0) {
+        showToast("Buat acara terlebih dahulu di menu Tambah Acara.", "error");
+        switchTab("add-event");
+        return;
+      }
+      document.getElementById("eval-modal-title").textContent = "Tambah Catatan Evaluasi Lapangan";
+      document.getElementById("eval-modal-note-id").value = "";
+
+      const evtSelect = document.getElementById("eval-modal-event-select");
+      const currentFilter = document.getElementById("event-filter-select").value;
+      evtSelect.innerHTML = state.events.map(e => `<option value="${e.id}">${e.name} (${e.dates})</option>`).join("");
+      evtSelect.disabled = false;
+      if (currentFilter !== "all") {
+        evtSelect.value = currentFilter;
+      }
+
+      document.getElementById("eval-modal-phase").value = "Saat Acara";
+      document.getElementById("eval-modal-question").value = "";
+      document.getElementById("eval-modal-question-resolved").checked = false;
+
+      const ptsContainer = document.getElementById("eval-modal-points-container");
+      ptsContainer.innerHTML = "";
+      addEvalPointModalRow({ topic: "Kondisi Booth Supplier" });
+      addEvalPointModalRow({ topic: "Kompetitor Existence" });
+      addEvalPointModalRow({ topic: "Mesin/Alat Pameran" });
+
+      document.getElementById("eval-note-modal").classList.remove("hidden");
+    }
+
+    function openEditEvalNoteModal(eventId, noteIndex) {
+      const evt = state.events.find(e => e.id === eventId);
+      if (!evt || !evt.evaluationItems || !evt.evaluationItems[noteIndex]) return;
+      const note = evt.evaluationItems[noteIndex];
+
+      document.getElementById("eval-modal-title").textContent = "Edit Catatan Evaluasi Lapangan";
+      document.getElementById("eval-modal-note-id").value = `${eventId}::${noteIndex}`;
+
+      const evtSelect = document.getElementById("eval-modal-event-select");
+      evtSelect.innerHTML = state.events.map(e => `<option value="${e.id}">${e.name} (${e.dates})</option>`).join("");
+      evtSelect.value = eventId;
+      evtSelect.disabled = true;
+
+      document.getElementById("eval-modal-phase").value = note.phase || "Saat Acara";
+      document.getElementById("eval-modal-question").value = note.question || "";
+      document.getElementById("eval-modal-question-resolved").checked = !!note.questionResolved;
+
+      const ptsContainer = document.getElementById("eval-modal-points-container");
+      ptsContainer.innerHTML = "";
+      const pts = (note.points && note.points.length > 0) ? note.points : [{ topic: "", detail: note.content || "" }];
+      pts.forEach(pt => addEvalPointModalRow(pt));
+
+      document.getElementById("eval-note-modal").classList.remove("hidden");
+    }
+
+    function closeEvalNoteModal() {
+      document.getElementById("eval-note-modal").classList.add("hidden");
+    }
+
+    function saveEvalNoteModal(e) {
+      e.preventDefault();
+      const editKey = document.getElementById("eval-modal-note-id").value;
+      const evtId = document.getElementById("eval-modal-event-select").value;
+      const phase = document.getElementById("eval-modal-phase").value;
+      const question = document.getElementById("eval-modal-question").value.trim();
+      const questionResolved = document.getElementById("eval-modal-question-resolved").checked;
+
+      const points = [];
+      document.querySelectorAll(".eval-point-modal-row").forEach(row => {
+        const topic = row.querySelector(".ep-topic").value.trim();
+        const detail = row.querySelector(".ep-detail").value.trim();
+        if (topic || detail) {
+          points.push({ topic, detail });
+        }
+      });
+
+      if (points.length === 0 && !question) {
+        showToast("Isi minimal satu poin evaluasi atau pertanyaan lapangan.", "error");
+        return;
+      }
+
+      if (editKey) {
+        const [origEvtId, idxStr] = editKey.split("::");
+        const evt = state.events.find(ev => ev.id === origEvtId);
+        const idx = Number(idxStr);
+        if (evt && evt.evaluationItems && evt.evaluationItems[idx]) {
+          evt.evaluationItems[idx] = {
+            ...evt.evaluationItems[idx],
+            phase,
+            points,
+            question,
+            questionResolved
+          };
+        }
+      } else {
+        const evt = state.events.find(ev => ev.id === evtId);
+        if (!evt) return;
+        if (!evt.evaluationItems) evt.evaluationItems = [];
+        evt.evaluationItems.unshift({
+          id: "eval-" + Date.now(),
+          phase,
+          points,
+          question,
+          questionResolved,
+          createdAt: new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })
+        });
+      }
+
+      saveState();
+      closeEvalNoteModal();
+      renderDashboard();
+      showToast("Catatan evaluasi lapangan berhasil disimpan!");
+    }
+
+    function toggleEvaluationQuestionStatus(eventId, noteIndex) {
+      const evt = state.events.find(e => e.id === eventId);
+      if (!evt || !evt.evaluationItems || !evt.evaluationItems[noteIndex]) return;
+      evt.evaluationItems[noteIndex].questionResolved = !evt.evaluationItems[noteIndex].questionResolved;
+      saveState();
+      renderDashboard();
+      showToast(evt.evaluationItems[noteIndex].questionResolved ? "Pertanyaan ditandai terjawab!" : "Status pertanyaan dibuka kembali.");
+    }
+
+    function deleteEvaluationNote(eventId, noteIndex) {
+      const evt = state.events.find(e => e.id === eventId);
+      if (!evt || !evt.evaluationItems) return;
+      evt.evaluationItems.splice(noteIndex, 1);
+      saveState();
+      renderDashboard();
+      showToast("Catatan evaluasi dihapus.");
     }
 
     // =========================================================================
-    // 7. VIEW 2: PERSIAPAN ACARA BARU (PRA-ACARA) & IMPOR EXCEL/CSV
+    // 9. VIEW 4: AI DAFTAR PERIKSA (CLOSED-LOOP LEARNING & CONTEXT TUNING)
+    // =========================================================================
+    function addCustomSopTask(e) {
+      e.preventDefault();
+      const input = document.getElementById("ai-custom-sop-input");
+      const text = input.value.trim();
+      if (!text) return;
+      state.customSopTasks.unshift({
+        id: "sop-" + Date.now(),
+        text
+      });
+      input.value = "";
+      saveState();
+      generatePreEventPlaybook();
+      showToast("SOP kustom berhasil disematkan ke AI Daftar Periksa!");
+    }
+
+    function removeCustomSopTask(sopId) {
+      state.customSopTasks = state.customSopTasks.filter(s => s.id !== sopId);
+      saveState();
+      generatePreEventPlaybook();
+      showToast("SOP kustom dihapus.");
+    }
+
+    function dismissAiTask(taskId) {
+      if (!state.dismissedAiTasks.includes(taskId)) {
+        state.dismissedAiTasks.push(taskId);
+        saveState();
+        generatePreEventPlaybook();
+        showToast("Saran disembunyikan (klik Pulihkan Saran untuk mengembalikan).");
+      }
+    }
+
+    function resetDismissedAiTasks() {
+      state.dismissedAiTasks = [];
+      saveState();
+      generatePreEventPlaybook();
+      showToast("Seluruh saran rekomendasi dipulihkan.");
+    }
+
+    function generatePreEventPlaybook() {
+      const partnerCount = Math.max(1, Number(document.getElementById("ai-partner-count").value) || 6);
+      const durationDays = Math.max(1, Number(document.getElementById("ai-duration-days").value) || 4);
+      const industryFocus = document.getElementById("ai-industry-focus") ? document.getElementById("ai-industry-focus").value : "Mesin & Manufaktur";
+      const eventGoal = document.getElementById("ai-event-goal") ? document.getElementById("ai-event-goal").value : "Closing & Aplikasi";
+
+      // 1. Hardware & Live Inventory Comparison
+      const bannersNeeded = Math.ceil(partnerCount * 1.1);
+      const magnetsNeeded = Math.ceil(partnerCount * 3 * 1.1);
+      const standsNeeded = Math.ceil(partnerCount * 1.1);
+
+      const findInvStock = (keywords) => {
+        const found = state.inventory.find(i => keywords.some(k => i.name.toLowerCase().includes(k)));
+        return found ? found.available : null;
+      };
+
+      const bannerStock = findInvStock(["banner"]);
+      const magnetStock = findInvStock(["magnet"]);
+      const standStock = findInvStock(["acrylic", "stand"]);
+
+      const renderStockBadge = (needed, stock) => {
+        if (stock === null) return `<span class="font-bold text-[#0071E3]">${needed} unit</span>`;
+        if (stock >= needed) {
+          return `<span class="font-bold text-[#248A3D]">${needed} unit</span> <span class="text-[10px] text-[#86868B]">(Stok: ${stock})</span>`;
+        }
+        return `<span class="font-bold text-[#FF3B30]">${needed} unit</span> <span class="text-[10px] font-semibold text-[#FF3B30]">(Kurang ${needed - stock}!)</span>`;
+      };
+
+      document.getElementById("playbook-tools-list").innerHTML = `
+        <li class="flex items-center justify-between py-1.5 border-b border-black/[0.05]">
+          <span class="text-[#1D1D1F] font-medium">Standing Banner / X-Banner</span>
+          <div>${renderStockBadge(bannersNeeded, bannerStock)}</div>
+        </li>
+        <li class="flex items-center justify-between py-1.5 border-b border-black/[0.05]">
+          <span class="text-[#1D1D1F] font-medium">Magnetic Signs (S / M / L)</span>
+          <div>${renderStockBadge(magnetsNeeded, magnetStock)}</div>
+        </li>
+        <li class="flex items-center justify-between py-1.5 border-b border-black/[0.05]">
+          <span class="text-[#1D1D1F] font-medium">Acrylic Table Stand</span>
+          <div>${renderStockBadge(standsNeeded, standStock)}</div>
+        </li>
+        <li class="flex items-center justify-between py-1.5">
+          <span class="text-[#1D1D1F] font-medium">Paket Brosur & QR Simulasi</span>
+          <span class="font-bold text-[#1D1D1F]">${partnerCount * 35} paket</span>
+        </li>
+      `;
+
+      const missingTags = state.tags.filter(t => t.status === "Hilang").map(t => t.code);
+      const outOfStock = state.inventory.filter(i => i.available === 0).map(i => i.name);
+      const warnings = [];
+      if (outOfStock.length > 0) warnings.push(`<strong>Stok habis (0):</strong> ${outOfStock.join(", ")}. Segera lakukan pengadaan ulang.`);
+      if (missingTags.length > 0) warnings.push(`<strong>Tag hilang (${missingTags.length}):</strong> ${missingTags.join(", ")}.`);
+      if (magnetStock !== null && magnetStock < magnetsNeeded) warnings.push(`<strong>Defisit Magnet:</strong> Butuh ${magnetsNeeded} unit, tersedia ${magnetStock} unit.`);
+      if (bannerStock !== null && bannerStock < bannersNeeded) warnings.push(`<strong>Defisit Banner:</strong> Butuh ${bannersNeeded} unit, tersedia ${bannerStock} unit.`);
+
+      document.getElementById("playbook-stock-warning").innerHTML = warnings.length > 0
+        ? warnings.join("<br/>")
+        : "<strong>Status inventaris aman</strong> — stok fisik di gudang mencukupi kebutuhan rencana pameran ini.";
+
+      // 2. Context-Aware Partner & Industry Strategy
+      let allPartners = [];
+      state.events.forEach(e => allPartners.push(...(e.partners || [])));
+      const priCount = allPartners.filter(p => p.tier === "Priority").length;
+      const watchCount = allPartners.filter(p => p.tier === "Watchlist").length;
+      const recommendedStaff = Math.max(4, Math.ceil(partnerCount * 1.4) + (durationDays >= 4 ? 1 : 0));
+
+      let industryTip = "Siapkan simulasi cicilan DP ringan & kode QR kontak PIC langsung di setiap unit display mesin.";
+      if (industryFocus === "Kemasan & Plastik") {
+        industryTip = "Tonjolkan skema pembiayaan mesin lini kantong/kemasan, extruder, dan efisiensi energi sesuai tren industri plastik terkini.";
+      } else if (industryFocus === "Otomasi & Robotika") {
+        industryTip = "Fokuskan kalkulasi ROI penghematan tenaga kerja & tenor panjang (24–36 bulan) untuk mesin otomasi presisi.";
+      } else if (industryFocus === "Mesin & Manufaktur") {
+        industryTip = "Siapkan perbandingan skema subsidi bunga vs grace period untuk mesin CNC, injection, dan lini produksi utama.";
+      }
+
+      let goalTip = `Tempatkan minimal 1 PIC senior penuh di setiap booth Mitra Prioritas (${priCount > 0 ? priCount + ' mitra tercatat' : 'Tier-1'}) selama ${durationDays} hari.`;
+      if (eventGoal === "Intelijen Kompetitor") {
+        goalTip = "Jadwalkan patroli pemetaan hall setiap pagi & sore untuk mencatat posisi booth supplier utama, asal negara vendor, serta promo kompetitor.";
+      } else if (eventGoal === "Akuisisi Prospek Baru") {
+        goalTip = "Wajibkan pemindaian QR kontak & pencatatan kebutuhan produk setiap pengunjung yang berhenti di booth mitra.";
+      }
+
+      const watchlistStrategyHtml = watchCount > 0 ? `
+        <div class="p-3 rounded-xl bg-[#FF9500]/10 border border-[#FF9500]/25">
+          <div class="font-semibold text-[#B25E00] mb-1">⚠ Perhatian Khusus Mitra Watchlist (${watchCount} Mitra)</div>
+          <p class="text-[#515154]">Evaluasi posisi booth & penawaran kompetitor di sekitar mitra Watchlist pada Hari-1 pagi; siapkan promo penyelamat jika trafik rendah.</p>
+        </div>
+      ` : "";
+
+      document.getElementById("playbook-strategy-content").innerHTML = `
+        <div class="p-3 rounded-xl bg-[#FAFAFC] border border-black/[0.05]">
+          <div class="font-semibold text-[#1D1D1F] mb-1">1. Fokus Eksekusi (${eventGoal})</div>
+          <p class="text-[#515154]">${goalTip}</p>
+        </div>
+        <div class="p-3 rounded-xl bg-[#FAFAFC] border border-black/[0.05]">
+          <div class="font-semibold text-[#1D1D1F] mb-1">2. Penyesuaian Sektor (${industryFocus})</div>
+          <p class="text-[#515154]">${industryTip}</p>
+        </div>
+        ${watchlistStrategyHtml}
+      `;
+      document.getElementById("playbook-staff-rec").textContent = `${recommendedStaff} PIC / Hari`;
+
+      // 3. Closed-Loop Learning: Build Dynamic Checklist from Past Evaluations + Open Questions + Custom SOP
+      const dynamicTasks = [];
+
+      // A. User's Trained Custom SOPs (Always on top)
+      state.customSopTasks.forEach(sop => {
+        dynamicTasks.push({
+          id: sop.id,
+          timing: "SOP Tim",
+          badgeClass: "text-[#1D1D1F] bg-black/5 px-1.5 py-0.5 rounded",
+          text: sop.text,
+          isCustomSop: true
+        });
+      });
+
+      // B. Unresolved Questions & Learnings from Field Evaluation Notes
+      state.events.forEach(evt => {
+        (evt.evaluationItems || []).forEach(item => {
+          if (item.question && !item.questionResolved) {
+            dynamicTasks.push({
+              id: `eval-q-${item.id}`,
+              timing: "Tindak Lanjut Evaluasi",
+              badgeClass: "text-[#FF3B30] bg-[#FF3B30]/10 px-1.5 py-0.5 rounded",
+              text: `Cari jawaban dari evaluasi ${evt.name}: "${item.question}"`,
+              dismissible: true
+            });
+          }
+          (item.points || []).slice(0, 2).forEach((pt, pIdx) => {
+            if (pt.detail) {
+              const label = pt.topic ? `${pt.topic} — ` : "";
+              dynamicTasks.push({
+                id: `eval-pt-${item.id}-${pIdx}`,
+                timing: "Belajar dari Lapangan",
+                badgeClass: "text-[#248A3D] bg-[#34C759]/15 px-1.5 py-0.5 rounded",
+                text: `Antisipasi (${evt.name}): ${label}${pt.detail}`,
+                dismissible: true
+              });
+            }
+          });
+        });
+      });
+
+      // C. Core Adaptive Tasks
+      const baseTasks = [
+        { id: "chk-1", timing: "H-7", text: "Finalisasi desain banner & magnetic sign dengan info simulasi angsuran & kode QR PIC." },
+        { id: "chk-2", timing: "H-3", text: "Selesaikan pencetakan perlengkapan 1 hari sebelum briefing akhir tim lapangan." },
+        { id: "chk-3", timing: "H-1", text: "Lakukan briefing 1-on-1 dengan tim sales mitra terkait syarat promo & skema subsidi." },
+        { id: "chk-5", timing: "Hari-1", text: "Hadir sebelum pukul 08.30 WIB untuk mengamankan posisi display strategis & cek zonasi hall." },
+        { id: "chk-6", timing: "Harian", text: "Catat prospek calon customer (Nama, No. HP, Kebutuhan, Nominal) & realisasi tools di ENCE." }
+      ];
+
+      if (durationDays >= 4) {
+        baseTasks.push({
+          id: "chk-rotasi",
+          timing: "Hari-2 Malam",
+          text: `Evaluasi tengah acara (${durationDays} hari) & atur rotasi jadwal jaga PIC agar performa tetap prima.`
+        });
+      }
+
+      baseTasks.forEach(t => {
+        dynamicTasks.push({
+          ...t,
+          badgeClass: "text-[#0071E3] font-bold",
+          dismissible: true
+        });
+      });
+
+      const visibleTasks = dynamicTasks.filter(t => !state.dismissedAiTasks.includes(t.id));
+
+      const listEl = document.getElementById("playbook-checklist-items");
+      listEl.innerHTML = visibleTasks.map(task => {
+        const checked = !!state.checklistStates[task.id];
+        const actionBtn = task.isCustomSop
+          ? `<button type="button" onclick="removeCustomSopTask('${task.id}')" title="Hapus dari SOP Tim" class="text-[11px] text-[#86868B] hover:text-[#FF3B30] px-1">✕</button>`
+          : (task.dismissible ? `<button type="button" onclick="dismissAiTask('${task.id}')" title="Sembunyikan saran ini" class="text-[11px] text-[#86868B] hover:text-[#1D1D1F] px-1">✕</button>` : "");
+
+        return `
+          <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl hover:bg-[#FAFAFC] border border-black/[0.04] transition-colors">
+            <label class="flex items-start gap-2.5 flex-1 cursor-pointer">
+              <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleChecklistItem('${task.id}')" class="mt-0.5 rounded accent-[#0071E3] w-4 h-4 cursor-pointer shrink-0" />
+              <div class="text-xs leading-snug ${checked ? "line-through text-[#86868B]" : "text-[#1D1D1F]"}">
+                <span class="${task.badgeClass} font-bold mr-1">[${task.timing}]</span>
+                <span>${task.text}</span>
+              </div>
+            </label>
+            ${actionBtn}
+          </div>
+        `;
+      }).join("");
+
+      const done = visibleTasks.filter(t => state.checklistStates[t.id]).length;
+      document.getElementById("checklist-progress-pill").textContent = `${done} / ${visibleTasks.length} Selesai`;
+    }
+
+    function toggleChecklistItem(id) {
+      state.checklistStates[id] = !state.checklistStates[id];
+      saveState();
+      generatePreEventPlaybook();
+    }
+
+    function copyPlaybookSummary() {
+      const evtName = document.getElementById("ai-event-name").value.trim();
+      const text = `DAFTAR PERIKSA PRA-ACARA ENCE: ${evtName}\n` +
+        Array.from(document.querySelectorAll("#playbook-checklist-items label")).map(l => "- " + l.innerText.trim()).join("\n");
+
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      textarea.remove();
+      showToast("Daftar periksa disalin ke clipboard!");
+    }
+
+    // =========================================================================
+    // 7. VIEW 2: FORM TAMBAH ACARA (BARIS MITRA & RENCANA TOOLS)
     // =========================================================================
     function addPartnerFormRow(prefill = {}) {
       const container = document.getElementById("form-partners-container");
+      if (!container) return;
       const row = document.createElement("div");
-      row.className = "partner-form-row p-3.5 rounded-xl bg-[#FAFAFC] border border-black/[0.06] grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center";
-      const formattedTarget = prefill.target ? formatNumberWithCommas(prefill.target) : "";
+      row.className = "partner-form-row p-3 rounded-xl bg-[#FAFAFC] border border-black/[0.06] grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center";
       row.innerHTML = `
         <div class="sm:col-span-4">
           <input type="text" placeholder="Nama Mitra *" required value="${prefill.name || ""}" class="p-name apple-input bg-white w-full px-3 py-1.5 text-xs" />
         </div>
-        <div class="sm:col-span-2">
+        <div class="sm:col-span-3">
           <select class="p-tier apple-input bg-white w-full px-2.5 py-1.5 text-xs">
-            <option value="Priority" ${prefill.tier === "Priority" ? "selected" : ""}>Prioritas</option>
+            <option value="Priority" ${prefill.tier === "Priority" ? "selected" : ""}>Prioritas (Tier-1)</option>
             <option value="Standard" ${prefill.tier === "Standard" ? "selected" : ""}>Standar</option>
+            <option value="Watchlist" ${prefill.tier === "Watchlist" ? "selected" : ""}>Watchlist</option>
           </select>
         </div>
-        <div class="sm:col-span-3">
+        <div class="sm:col-span-2">
           <input type="text" placeholder="Skema Promo" value="${prefill.promo || ""}" class="p-promo apple-input bg-white w-full px-3 py-1.5 text-xs" />
         </div>
         <div class="sm:col-span-2">
-          <input type="text" inputmode="numeric" placeholder="Target (Rp) *" required value="${formattedTarget}" oninput="formatCurrencyInput(this)" class="p-target apple-input bg-white w-full px-3 py-1.5 text-xs font-semibold text-right" />
+          <input type="text" inputmode="numeric" placeholder="Target (Rp)" required value="${formatNumberWithCommas(prefill.target)}"
+            oninput="formatCurrencyInput(this)"
+            class="p-target apple-input bg-white w-full px-3 py-1.5 text-xs font-semibold text-right" />
         </div>
         <div class="sm:col-span-1 flex justify-end">
           <button type="button" onclick="this.closest('.partner-form-row').remove()" class="text-[#86868B] hover:text-[#FF3B30] p-1" title="Hapus baris">✕</button>
@@ -2101,63 +2904,69 @@
 
     function addPlannedToolRow() {
       const container = document.getElementById("form-tools-container");
-      if (state.inventory.length === 0) {
-        container.innerHTML = `<div class="p-3 rounded-xl bg-[#FF9500]/10 text-xs text-[#9A5700]">Belum ada barang di halaman <strong>Alat & Aset</strong>. Tambahkan inventaris alat terlebih dahulu agar dapat dipilih di sini.</div>`;
-        return;
-      }
-
-      if (container.querySelector(".bg-\\[\\#FF9500\\]\\/10")) {
-        container.innerHTML = "";
-      }
-
       const row = document.createElement("div");
-      row.className = "planned-tool-row p-3 rounded-xl bg-[#FAFAFC] border border-black/[0.06] grid grid-cols-12 gap-2.5 items-center";
+      row.className = "planned-tool-row p-3 rounded-xl bg-[#FAFAFC] border border-black/[0.06] grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center";
 
-      const optionsHtml = state.inventory.map(item =>
-        `<option value="${item.id}" data-max="${item.available}" data-name="${item.name}">${item.name} (Tersedia: ${item.available} ${item.unit})</option>`
-      ).join("");
+      const optionsHtml = state.inventory.length > 0
+        ? state.inventory.map(item => `<option value="${item.id}" data-max="${item.available}">${item.name} (Tersedia: ${item.available} ${item.unit})</option>`).join("")
+        : `<option value="">Belum ada stok di Alat & Aset</option>`;
 
-      const firstMax = state.inventory[0].available;
+      const firstMax = state.inventory.length > 0 ? state.inventory[0].available : 0;
+
       row.innerHTML = `
-        <div class="col-span-7 sm:col-span-8">
-          <select onchange="syncPlannedToolMax(this)" class="pt-select apple-input bg-white w-full px-3 py-1.5 text-xs font-medium">
+        <div class="sm:col-span-7">
+          <select onchange="syncPlannedToolMax(this)" class="pt-inv-id apple-input bg-white w-full px-3 py-1.5 text-xs font-medium">
             ${optionsHtml}
           </select>
         </div>
-        <div class="col-span-4 sm:col-span-3">
-          <input type="number" min="1" max="${firstMax}" value="${firstMax > 0 ? 1 : 0}" placeholder="Jml" oninput="enforceToolMaxLimit(this)" class="pt-qty apple-input bg-white w-full px-3 py-1.5 text-xs text-center font-semibold" />
+        <div class="sm:col-span-4 flex items-center gap-2">
+          <input type="number" min="1" max="${Math.max(1, firstMax)}" value="${firstMax > 0 ? 1 : 0}" ${firstMax === 0 ? "disabled" : ""}
+            oninput="enforcePlannedToolLimit(this)"
+            class="pt-qty apple-input bg-white w-full px-3 py-1.5 text-xs font-bold text-center" />
+          <span class="pt-max-label text-[11px] text-[#86868B] whitespace-nowrap">Maks: ${firstMax}</span>
         </div>
-        <div class="col-span-1 flex justify-end">
-          <button type="button" onclick="this.closest('.planned-tool-row').remove()" class="text-[#86868B] hover:text-[#FF3B30] p-1">✕</button>
+        <div class="sm:col-span-1 flex justify-end">
+          <button type="button" onclick="this.closest('.planned-tool-row').remove()" class="text-[#86868B] hover:text-[#FF3B30] p-1" title="Hapus baris">✕</button>
         </div>
       `;
       container.appendChild(row);
     }
 
     function syncPlannedToolMax(selectEl) {
-      const selectedOpt = selectEl.options[selectEl.selectedIndex];
-      const maxAvail = Number(selectedOpt.getAttribute("data-max")) || 0;
-      const qtyInput = selectEl.closest(".planned-tool-row").querySelector(".pt-qty");
-      qtyInput.max = maxAvail;
-      if (Number(qtyInput.value) > maxAvail) {
-        qtyInput.value = maxAvail;
-      }
+      const row = selectEl.closest(".planned-tool-row");
+      const opt = selectEl.options[selectEl.selectedIndex];
+      const maxVal = Number(opt ? opt.getAttribute("data-max") : 0) || 0;
+      const qtyInput = row.querySelector(".pt-qty");
+      const maxLabel = row.querySelector(".pt-max-label");
+      qtyInput.max = Math.max(1, maxVal);
+      qtyInput.disabled = maxVal === 0;
+      qtyInput.value = maxVal > 0 ? Math.min(Number(qtyInput.value) || 1, maxVal) : 0;
+      maxLabel.textContent = `Maks: ${maxVal}`;
     }
 
-    function enforceToolMaxLimit(inputEl) {
-      const maxVal = Number(inputEl.max) || 0;
+    function enforcePlannedToolLimit(inputEl) {
+      const row = inputEl.closest(".planned-tool-row");
+      const selectEl = row.querySelector(".pt-inv-id");
+      const opt = selectEl.options[selectEl.selectedIndex];
+      const maxVal = Number(opt ? opt.getAttribute("data-max") : 0) || 0;
       if (Number(inputEl.value) > maxVal) {
         inputEl.value = maxVal;
-        showToast(`Maksimal stok tersedia adalah ${maxVal} unit.`, "error");
+        showToast(`Jumlah dibatasi maksimal ${maxVal} sesuai stok tersedia.`, "error");
       }
     }
 
     function refreshPlannedToolsOptions() {
-      const container = document.getElementById("form-tools-container");
-      if (container.children.length === 0 || (state.inventory.length > 0 && !container.querySelector(".planned-tool-row"))) {
-        container.innerHTML = "";
-        addPlannedToolRow();
-      }
+      document.querySelectorAll(".planned-tool-row").forEach(row => {
+        const selectEl = row.querySelector(".pt-inv-id");
+        const currentId = selectEl.value;
+        selectEl.innerHTML = state.inventory.length > 0
+          ? state.inventory.map(item => `<option value="${item.id}" data-max="${item.available}">${item.name} (Tersedia: ${item.available} ${item.unit})</option>`).join("")
+          : `<option value="">Belum ada stok di Alat & Aset</option>`;
+        if ([...selectEl.options].some(o => o.value === currentId)) {
+          selectEl.value = currentId;
+        }
+        syncPlannedToolMax(selectEl);
+      });
     }
 
     function resetManualForm() {
@@ -2173,7 +2982,7 @@
       const name = document.getElementById("form-event-name").value.trim();
       const venue = document.getElementById("form-event-venue").value.trim();
       const dates = document.getElementById("form-event-dates").value.trim();
-      const dailyStaff = Math.max(1, Number(document.getElementById("form-event-staff").value) || 8);
+      const dailyStaff = Number(document.getElementById("form-event-staff").value) || 10;
 
       const partners = [];
       document.querySelectorAll(".partner-form-row").forEach(row => {
@@ -2184,7 +2993,7 @@
             category: "Peserta Pameran",
             tier: row.querySelector(".p-tier").value,
             promo: row.querySelector(".p-promo").value.trim() || "Reguler",
-            pic: "Tim Lapangan",
+            pic: "—",
             target: parseCurrencyValue(row.querySelector(".p-target").value),
             achieved: 0,
             prospects: []
@@ -2193,22 +3002,20 @@
       });
 
       if (partners.length === 0) {
-        showToast("Tambahkan minimal 1 booth mitra.", "error");
+        showToast("Tambahkan minimal satu booth mitra.", "error");
         return;
       }
 
       const plannedTools = [];
       document.querySelectorAll(".planned-tool-row").forEach(row => {
-        const sel = row.querySelector(".pt-select");
-        if (!sel) return;
-        const opt = sel.options[sel.selectedIndex];
-        const qty = Math.max(0, Number(row.querySelector(".pt-qty").value) || 0);
-        const maxAvail = Number(opt.getAttribute("data-max")) || 0;
-        if (qty > 0 && qty <= maxAvail) {
+        const invId = row.querySelector(".pt-inv-id").value;
+        const qty = Number(row.querySelector(".pt-qty").value) || 0;
+        const invItem = state.inventory.find(i => i.id === invId);
+        if (invItem && qty > 0) {
           plannedTools.push({
-            invId: sel.value,
-            name: opt.getAttribute("data-name"),
-            planned: qty,
+            invId: invItem.id,
+            name: invItem.name,
+            planned: Math.min(qty, invItem.available),
             used: 0
           });
         }
@@ -2229,25 +3036,25 @@
       saveState();
       populateEventDropdown();
       resetManualForm();
-      showToast(`Rencana acara "${name}" disimpan!`);
+      showToast(`Rencana acara "${name}" berhasil disimpan!`);
       switchTab("overview");
     }
 
     function downloadSampleCSV() {
       const csvContent = [
-        "Nama Acara,Lokasi,Tanggal,Nama Mitra,Kategori,Tingkat,Skema Promo,PIC,Target",
-        "Pameran Industri 2026,Hall A Convention,14-17 Mei 2026,PT Perusahaan 1A,Mesin Produksi,Priority,Subsidi Penuh,PIC-A,10000000000",
-        "Pameran Industri 2026,Hall A Convention,14-17 Mei 2026,PT Perusahaan 1B,Otomasi,Standard,DP 10% Promo,PIC-B,5000000000"
+        "Nama Acara,Lokasi,Tanggal,Nama Mitra,Kategori,Tingkat,Skema Promo,PIC,Target,Tercapai",
+        "Pameran Industri Nasional 2026,Hall A Convention Center,14-17 Mei 2026,PT Perusahaan 1A,Mesin Produksi,Priority,DP 10% + Grace 3 Bln,PIC-A,15000000000,0",
+        "Pameran Industri Nasional 2026,Hall A Convention Center,14-17 Mei 2026,PT Perusahaan 1B,Sistem Kemasan,Standard,Subsidi Bunga 12 Bln,PIC-B,5000000000,0"
       ].join("\n");
 
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "ENCE_Templat_Acara.csv";
+      a.download = "Templat_Acara_ENCE.csv";
       a.click();
       URL.revokeObjectURL(url);
-      showToast("Templat CSV diunduh.");
+      showToast("Templat CSV berhasil diunduh.");
     }
 
     function handleFileUpload(event) {
@@ -2274,47 +3081,52 @@
               grouped[evtName] = {
                 id: "evt-imp-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
                 name: evtName,
-                venue: r["Lokasi"] || r["Venue"] || "Hall Pameran",
-                dates: r["Tanggal"] || r["Dates"] || "Jadwal Pameran",
-                dailyStaff: 8,
+                venue: r["Lokasi"] || r["Venue"] || r["VENUE"] || "Exhibition Hall",
+                dates: r["Tanggal"] || r["Dates"] || r["DATE"] || "Impor Spreadsheet",
+                dailyStaff: 10,
                 partners: [],
                 plannedTools: [],
                 evaluationItems: []
               };
             }
-            const tierRaw = String(r["Tingkat"] || r["Tier"] || r["STATUS"] || "").toLowerCase();
+            const achievedVal = parseCurrencyValue(r["Tercapai"] || r["Achieved"] || r["ACHIEVE"] || 0);
+            const rawTier = String(r["Tingkat"] || r["Tier"] || "").toLowerCase();
+            let parsedTier = "Standard";
+            if (rawTier.includes("pri")) parsedTier = "Priority";
+            else if (rawTier.includes("watch")) parsedTier = "Watchlist";
+
             grouped[evtName].partners.push({
-              name: r["Nama Mitra"] || r["Partner Name"] || r["SUPPLIER"] || "Mitra Peserta",
-              category: r["Kategori"] || r["Category"] || "Peralatan",
-              tier: (tierRaw.includes("pri") || tierRaw === "ps") ? "Priority" : "Standard",
+              name: r["Nama Mitra"] || r["Partner Name"] || r["SUPPLIER"] || "Booth Mitra",
+              category: r["Kategori"] || r["Category"] || "Peserta Pameran",
+              tier: parsedTier,
               promo: r["Skema Promo"] || r["Promo Scheme"] || "Reguler",
-              pic: r["PIC"] || "Tim Lapangan",
-              target: Number(r["Target"] || r["BUDGET"] || 0),
-              achieved: Number(r["Tercapai"] || r["Achieved"] || 0),
-              prospects: []
+              pic: r["PIC"] || "—",
+              target: parseCurrencyValue(r["Target"] || r["BUDGET"] || 0),
+              achieved: achievedVal,
+              prospects: achievedVal > 0 ? [{ customer: "Akumulasi Impor", phone: "", need: "", amount: achievedVal }] : []
             });
           });
 
-          const imported = Object.values(grouped);
-          state.events = [...imported, ...state.events];
+          const importedEvents = Object.values(grouped);
+          state.events = [...importedEvents, ...state.events];
           saveState();
           populateEventDropdown();
-          showToast(`${imported.length} acara berhasil diimpor!`);
+          showToast(`${importedEvents.length} acara berhasil diimpor!`);
           switchTab("overview");
         } catch (err) {
-          showToast("Gagal membaca file. Gunakan format Excel atau CSV standar.", "error");
+          showToast("Gagal membaca file. Gunakan format .xlsx atau .csv sesuai templat.", "error");
         }
       };
       reader.readAsArrayBuffer(file);
     }
 
     // =========================================================================
-    // 8. VIEW 3: INVENTARIS ALAT & ASET + LONG-PRESS TAG MATRIX
+    // 8. VIEW 3: INVENTARIS ALAT & ASET + MATRIKS TAG BERSERI
     // =========================================================================
     function renderToolsView() {
       const cardsGrid = document.getElementById("inventory-cards-grid");
       if (state.inventory.length === 0) {
-        cardsGrid.innerHTML = `<div class="col-span-full bento-card p-8 text-center text-xs text-[#86868B]">Belum ada item alat & aset. Klik <strong>"+ Tambah Item Baru"</strong> di pojok kanan atas untuk mulai mendata perlengkapan Anda.</div>`;
+        cardsGrid.innerHTML = `<div class="col-span-full bento-card p-8 text-center text-xs text-[#86868B]">Belum ada item inventaris alat & aset. Klik tombol <strong>+ Tambah Item Baru</strong> di kanan atas untuk memulai.</div>`;
       } else {
         cardsGrid.innerHTML = state.inventory.map(item => {
           const isOut = item.available === 0;
@@ -2345,21 +3157,16 @@
                 </div>
               </div>
 
-              <!-- Custom +/- Stock Control & Edit/Delete -->
-              <div class="pt-2.5 border-t border-black/[0.06] flex items-center justify-between gap-1.5">
+              <div class="pt-2.5 border-t border-black/[0.05] flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1">
                   <button type="button" onclick="adjustCustomStock('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-[#F5F5F7] hover:bg-black/10 text-xs font-bold text-[#1D1D1F]">−</button>
-                  <input type="number" id="delta-input-${item.id}" value="1" min="1" class="apple-input w-12 h-7 text-xs font-semibold text-center" />
+                  <input type="number" id="delta-input-${item.id}" value="1" min="1" class="apple-input w-12 py-1 text-xs font-bold text-center" />
                   <button type="button" onclick="adjustCustomStock('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-[#F5F5F7] hover:bg-black/10 text-xs font-bold text-[#1D1D1F]">+</button>
                 </div>
 
                 <div class="flex items-center gap-1">
-                  <button type="button" onclick="openEditInventoryModal('${item.id}')" title="Edit Item" class="p-1.5 rounded-lg bg-[#F5F5F7] hover:bg-[#0071E3] hover:text-white text-xs text-[#1D1D1F] transition-colors">
-                    ✎
-                  </button>
-                  <button type="button" onclick="requestProtectedAction('delete-inv', '${item.id}')" title="Hapus Item" class="p-1.5 rounded-lg bg-[#F5F5F7] hover:bg-[#FF3B30] hover:text-white text-xs text-[#FF3B30] transition-colors">
-                    🗑
-                  </button>
+                  <button type="button" onclick="openEditInventoryModal('${item.id}')" title="Edit Item" class="p-1.5 rounded-lg hover:bg-black/5 text-[#515154] text-xs">✎</button>
+                  <button type="button" onclick="requestProtectedAction('delete-inv', '${item.id}')" title="Hapus Item" class="p-1.5 rounded-lg hover:bg-[#FF3B30]/10 text-[#FF3B30] text-xs">🗑</button>
                 </div>
               </div>
             </div>
@@ -2367,23 +3174,22 @@
         }).join("");
       }
 
-      // Populate Tag Category Filter
-      const catFilterEl = document.getElementById("asset-category-filter");
-      const currentCat = catFilterEl.value;
+      // Populate category filter dynamically
+      const catSelect = document.getElementById("asset-category-filter");
+      const currentCat = catSelect.value;
       const categories = [...new Set(state.tags.map(t => t.category))];
-      catFilterEl.innerHTML = `<option value="all">Semua Tag Berseri (${state.tags.length})</option>` +
-        categories.map(c => `<option value="${c}">${c}</option>`).join("");
-      if ([...catFilterEl.options].some(o => o.value === currentCat)) {
-        catFilterEl.value = currentCat;
+      catSelect.innerHTML = `<option value="all">Semua Tag Berseri (${state.tags.length})</option>` +
+        categories.map(c => `<option value="${c}">Prefix: ${c}</option>`).join("");
+      if ([...catSelect.options].some(o => o.value === currentCat)) {
+        catSelect.value = currentCat;
       }
 
-      const filteredTags = catFilterEl.value === "all"
-        ? state.tags
-        : state.tags.filter(t => t.category === catFilterEl.value);
-
+      const activeCat = catSelect.value;
+      const filteredTags = activeCat === "all" ? state.tags : state.tags.filter(t => t.category === activeCat);
       const tagContainer = document.getElementById("serialized-tags-container");
+
       if (filteredTags.length === 0) {
-        tagContainer.innerHTML = `<div class="col-span-full text-center py-6 text-xs text-[#86868B]">Belum ada tag berseri. Klik <strong>"+ Tambah Tag"</strong> untuk membuat nomor seri aset.</div>`;
+        tagContainer.innerHTML = `<div class="col-span-full text-center py-6 text-xs text-[#86868B]">Belum ada tag perangkat keras berseri. Klik <strong>+ Tambah Tag</strong> untuk membuat kode aset.</div>`;
       } else {
         tagContainer.innerHTML = filteredTags.map(tag => {
           let style = "bg-[#34C759]/12 text-[#1D6F32] border-[#34C759]/30";
@@ -2391,19 +3197,18 @@
           if (tag.status === "Hilang") style = "bg-[#FF3B30]/15 text-[#D70015] border-[#FF3B30]/40 font-bold";
 
           return `
-            <div class="relative">
-              <button type="button"
-                onpointerdown="startTagPress(event, '${tag.code}')"
-                onpointerup="endTagPress(event, '${tag.code}')"
-                onpointerleave="cancelTagPress()"
-                onpointercancel="cancelTagPress()"
-                oncontextmenu="event.preventDefault()"
-                title="Ketuk untuk ganti status (${tag.status}) • Tekan agak lama untuk hapus"
-                class="w-full py-2 px-1.5 rounded-xl border text-[11px] font-medium text-center transition-transform active:scale-95 select-none touch-manipulation ${style}">
-                <div>${tag.code}</div>
-                <div class="text-[9px] opacity-80 mt-0.5">${tag.status}</div>
-              </button>
-            </div>
+            <button type="button"
+              onmousedown="startTagPress(event, '${tag.code}')"
+              onmouseup="endTagPress(event, '${tag.code}')"
+              onmouseleave="cancelTagPress()"
+              ontouchstart="startTagPress(event, '${tag.code}')"
+              ontouchend="endTagPress(event, '${tag.code}')"
+              ontouchcancel="cancelTagPress()"
+              oncontextmenu="event.preventDefault()"
+              class="select-none py-2 px-1.5 rounded-xl border text-[11px] font-medium text-center transition-transform active:scale-95 ${style}">
+              <div>${tag.code}</div>
+              <div class="text-[9px] opacity-80 mt-0.5">${tag.status}</div>
+            </button>
           `;
         }).join("");
       }
@@ -2587,114 +3392,89 @@
     }
 
     // =========================================================================
-    // 9. VIEW 4: AI DAFTAR PERIKSA
-    // =========================================================================
-    function generatePreEventPlaybook() {
-      const partnerCount = Math.max(1, Number(document.getElementById("ai-partner-count").value) || 6);
-      const durationDays = Math.max(1, Number(document.getElementById("ai-duration-days").value) || 4);
-
-      const bannersNeeded = Math.ceil(partnerCount * 1.1);
-      const magnetsNeeded = Math.ceil(partnerCount * 3 * 1.1);
-      const standsNeeded = Math.ceil(partnerCount * 1.1);
-      const recommendedStaff = Math.max(4, Math.ceil(partnerCount * 1.4));
-
-      document.getElementById("playbook-tools-list").innerHTML = `
-        <li class="flex items-center justify-between py-1.5 border-b border-black/[0.05]">
-          <span class="text-[#1D1D1F] font-medium">Standing Banner / X-Banner (+10% cadangan)</span>
-          <span class="font-bold text-[#0071E3]">${bannersNeeded} unit</span>
-        </li>
-        <li class="flex items-center justify-between py-1.5 border-b border-black/[0.05]">
-          <span class="text-[#1D1D1F] font-medium">Magnetic Signs (S / M / L)</span>
-          <span class="font-bold text-[#0071E3]">${magnetsNeeded} unit</span>
-        </li>
-        <li class="flex items-center justify-between py-1.5 border-b border-black/[0.05]">
-          <span class="text-[#1D1D1F] font-medium">Acrylic Stand Meja</span>
-          <span class="font-bold text-[#0071E3]">${standsNeeded} unit</span>
-        </li>
-        <li class="flex items-center justify-between py-1.5">
-          <span class="text-[#1D1D1F] font-medium">Souvenir / Brosur Promosi</span>
-          <span class="font-bold text-[#1D1D1F]">${partnerCount * 35} paket</span>
-        </li>
-      `;
-
-      const missingTags = state.tags.filter(t => t.status === "Hilang").map(t => t.code);
-      const outOfStock = state.inventory.filter(i => i.available === 0).map(i => i.name);
-      const warnings = [];
-      if (outOfStock.length > 0) warnings.push(`<strong>Stok habis:</strong> ${outOfStock.join(", ")}. Segera lakukan pengadaan ulang.`);
-      if (missingTags.length > 0) warnings.push(`<strong>Tag hilang (${missingTags.length}):</strong> ${missingTags.join(", ")}.`);
-
-      document.getElementById("playbook-stock-warning").innerHTML = warnings.length > 0
-        ? warnings.join("<br/>")
-        : "<strong>Status inventaris aman</strong> — periksa kembali kecukupan unit di halaman Alat & Aset.";
-
-      document.getElementById("playbook-strategy-content").innerHTML = `
-        <div class="p-3 rounded-xl bg-[#FAFAFC] border border-black/[0.05]">
-          <div class="font-semibold text-[#1D1D1F] mb-1">1. Penempatan PIC di Booth Prioritas</div>
-          <p class="text-[#515154]">Tempatkan minimal 1 PIC senior secara penuh di setiap booth Mitra Prioritas selama ${durationDays} hari pameran.</p>
-        </div>
-        <div class="p-3 rounded-xl bg-[#FAFAFC] border border-black/[0.05]">
-          <div class="font-semibold text-[#1D1D1F] mb-1">2. Tampilkan Skema Angsuran di Display</div>
-          <p class="text-[#515154]">Cantumkan simulasi DP ringan dan kode QR kontak PIC langsung pada magnetic sign agar calon customer mudah mencatat penawaran.</p>
-        </div>
-      `;
-      document.getElementById("playbook-staff-rec").textContent = `${recommendedStaff} PIC / Hari`;
-
-      const checklistTasks = [
-        { id: "chk-1", timing: "H-7", text: "Finalisasi desain banner & magnet dengan info promo yang jelas." },
-        { id: "chk-2", timing: "H-3", text: "Selesaikan pencetakan perlengkapan 1 hari sebelum briefing akhir tim." },
-        { id: "chk-3", timing: "H-1", text: "Lakukan briefing 1-on-1 dengan tim sales mitra terkait syarat promo." },
-        { id: "chk-4", timing: "H-1", text: "Pastikan kalkulator simulasi & koneksi sistem pengajuan siap digunakan." },
-        { id: "chk-5", timing: "Hari-1", text: "Hadir sebelum pukul 08.30 WIB untuk mengamankan posisi display strategis." },
-        { id: "chk-6", timing: "Harian", text: "Catat setiap prospek calon customer (Nama, No. HP, Kebutuhan, Nominal) di ENCE." }
-      ];
-
-      const listEl = document.getElementById("playbook-checklist-items");
-      listEl.innerHTML = checklistTasks.map(task => {
-        const checked = !!state.checklistStates[task.id];
-        return `
-          <label class="flex items-start gap-2.5 p-2.5 rounded-xl hover:bg-[#FAFAFC] border border-black/[0.04] cursor-pointer transition-colors">
-            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleChecklistItem('${task.id}')" class="mt-0.5 rounded accent-[#0071E3] w-4 h-4 cursor-pointer" />
-            <div class="text-xs leading-snug ${checked ? "line-through text-[#86868B]" : "text-[#1D1D1F]"}">
-              <span class="font-bold text-[#0071E3] mr-1">[${task.timing}]</span>
-              <span>${task.text}</span>
-            </div>
-          </label>
-        `;
-      }).join("");
-
-      const done = checklistTasks.filter(t => state.checklistStates[t.id]).length;
-      document.getElementById("checklist-progress-pill").textContent = `${done} / ${checklistTasks.length} Selesai`;
-    }
-
-    function toggleChecklistItem(id) {
-      state.checklistStates[id] = !state.checklistStates[id];
-      saveState();
-      generatePreEventPlaybook();
-    }
-
-    function copyPlaybookSummary() {
-      const evtName = document.getElementById("ai-event-name").value.trim();
-      const text = `DAFTAR PERIKSA PRA-ACARA ENCE: ${evtName}\n` +
-        Array.from(document.querySelectorAll("#playbook-checklist-items label")).map(l => "- " + l.innerText.trim()).join("\n");
-
-      const textarea = document.createElement("textarea");
-      textarea.value = text;
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand("copy");
-      textarea.remove();
-      showToast("Daftar periksa disalin ke clipboard!");
-    }
-
-    // =========================================================================
     // 10. KEAMANAN PIN ADMIN, KONFIRMASI 2 LANGKAH, SNAPSHOT & BACKUP JSON
     // =========================================================================
     function openPinSettingsModal() {
       const hasPin = !!state.adminPin;
-      document.getElementById("current-pin-verify-box").classList.toggle("hidden", !hasPin);
+      const isAdmin = isPrimaryAdminDevice();
+      const roleBadge = document.getElementById("pin-device-role-badge");
+      const newBox = document.getElementById("new-pin-input-box");
+      const submitBtn = document.getElementById("save-pin-submit-btn");
+      const recoveryTriggerBox = document.getElementById("pin-recovery-trigger-box");
+      const recoveryBox = document.getElementById("pin-recovery-box");
+
+      document.getElementById("current-pin-verify-box").classList.toggle("hidden", !hasPin || !isAdmin);
       document.getElementById("pin-old-input").value = "";
       document.getElementById("pin-new-input").value = "";
+      document.getElementById("pin-recovery-password").value = "";
+      document.getElementById("pin-recovery-new-pin").value = "";
+      recoveryBox.classList.add("hidden");
+
+      // Show Cloud recovery option whenever a PIN is set
+      recoveryTriggerBox.classList.toggle("hidden", !hasPin);
+
+      if (hasPin && !isAdmin) {
+        roleBadge.className = "p-3 rounded-xl bg-[#FF3B30]/10 border border-[#FF3B30]/20 text-[#D70015] text-xs leading-relaxed";
+        roleBadge.innerHTML = "<strong>Perangkat Terkunci (Mode Anggota):</strong> PIN telah ditetapkan oleh Perangkat Admin Utama. Perangkat ini tidak dapat mengubah atau mematikan PIN.";
+        newBox.classList.add("hidden");
+        submitBtn.classList.add("hidden");
+      } else {
+        roleBadge.className = "p-2.5 rounded-xl bg-[#0071E3]/10 text-[#0071E3] text-[11px] font-medium";
+        roleBadge.textContent = hasPin
+          ? "Status: Perangkat Admin Utama (Anda berwenang mengubah/menonaktifkan PIN)."
+          : "Perangkat ini akan otomatis dikunci sebagai Admin Utama setelah PIN disimpan.";
+        newBox.classList.remove("hidden");
+        submitBtn.classList.remove("hidden");
+      }
+
       document.getElementById("pin-settings-modal").classList.remove("hidden");
+    }
+
+    function togglePinRecoveryForm() {
+      const recoveryBox = document.getElementById("pin-recovery-box");
+      const emailLabel = document.getElementById("pin-recovery-email-label");
+      recoveryBox.classList.toggle("hidden");
+
+      if (!recoveryBox.classList.contains("hidden")) {
+        if (currentUser && currentUser.email) {
+          emailLabel.innerHTML = `Verifikasi ulang kata sandi untuk akun <strong>${currentUser.email}</strong> agar perangkat ini ditetapkan sebagai Admin Utama.`;
+        } else {
+          emailLabel.innerHTML = `Anda belum masuk ke Akun Cloud. Silakan klik tombol <strong>Mode Lokal / Perlu Login</strong> di kanan atas terlebih dahulu untuk masuk ke Akun Cloud.`;
+        }
+      }
+    }
+
+    function recoverPinViaCloudRelogin() {
+      if (!auth || !currentUser || !currentUser.email) {
+        showToast("Silakan login ke Akun Cloud terlebih dahulu di kanan atas.", "error");
+        return;
+      }
+      const password = document.getElementById("pin-recovery-password").value;
+      const newPin = document.getElementById("pin-recovery-new-pin").value.trim();
+
+      if (!password) {
+        showToast("Masukkan kata sandi akun Cloud Anda.", "error");
+        return;
+      }
+      if (newPin && !/^\d{4,6}$/.test(newPin)) {
+        showToast("PIN baru harus terdiri dari 4 hingga 6 digit angka.", "error");
+        return;
+      }
+
+      const credential = firebase.auth.EmailAuthProvider.credential(currentUser.email, password);
+      currentUser.reauthenticateWithCredential(credential)
+        .then(() => {
+          state.adminPin = newPin;
+          state.adminDeviceId = newPin ? CURRENT_DEVICE_ID : "";
+          saveState();
+          closePinSettingsModal();
+          showToast(newPin
+            ? "Verifikasi berhasil! PIN baru aktif & perangkat ini menjadi Admin Utama."
+            : "Verifikasi berhasil! Kunci PIN telah dinonaktifkan.");
+        })
+        .catch(() => {
+          showToast("Kata sandi akun Cloud salah! Pemulihan PIN ditolak.", "error");
+        });
     }
 
     function closePinSettingsModal() {
@@ -2703,6 +3483,10 @@
 
     function saveAdminPin(e) {
       e.preventDefault();
+      if (state.adminPin && !isPrimaryAdminDevice()) {
+        showToast("Hanya Perangkat Admin Utama yang dapat mengubah PIN!", "error");
+        return;
+      }
       if (state.adminPin) {
         const oldVal = document.getElementById("pin-old-input").value.trim();
         if (oldVal !== state.adminPin) {
@@ -2716,9 +3500,10 @@
         return;
       }
       state.adminPin = newVal;
+      state.adminDeviceId = newVal ? CURRENT_DEVICE_ID : "";
       saveState();
       closePinSettingsModal();
-      showToast(newVal ? "PIN Keamanan Admin diaktifkan!" : "PIN Keamanan Admin dinonaktifkan.");
+      showToast(newVal ? "PIN aktif & perangkat ini ditetapkan sebagai Admin Utama!" : "PIN Keamanan Admin dinonaktifkan.");
     }
 
     function openDeleteEventModal() {
@@ -2928,9 +3713,12 @@
         const tAchieved = (evt.partners || []).reduce((s, p) => s + Number(p.achieved || 0), 0);
         const tToolsPlan = (evt.plannedTools || []).reduce((s, t) => s + Number(t.planned || 0), 0);
         const tToolsUsed = (evt.plannedTools || []).reduce((s, t) => s + Number(t.used || 0), 0);
-        const evalSummary = (evt.evaluationItems || []).map(item =>
-          `[${item.phase}] ${item.content}${item.question ? ` (Pertanyaan: ${item.question} - ${item.questionResolved ? 'Terjawab' : 'Belum Terjawab'})` : ''}`
-        ).join(" | ");
+        const evalSummary = (evt.evaluationItems || []).map(item => {
+          const ptsText = (item.points && item.points.length > 0)
+            ? item.points.map(pt => (pt.topic ? `${pt.topic}: ${pt.detail}` : pt.detail)).join("; ")
+            : (item.content || "");
+          return `[${item.phase}] ${ptsText}${item.question ? ` (Pertanyaan: ${item.question} - ${item.questionResolved ? 'Terjawab' : 'Belum Terjawab'})` : ''}`;
+        }).join(" | ");
         return {
           "Nama Acara": evt.name,
           "Lokasi": evt.venue,
@@ -2972,11 +3760,14 @@
       const evalRows = [];
       filteredEvents.forEach(evt => {
         (evt.evaluationItems || []).forEach(item => {
+          const ptsText = (item.points && item.points.length > 0)
+            ? item.points.map(pt => `• ${pt.topic ? pt.topic + ": " : ""}${pt.detail}`).join("\n")
+            : (item.content || "-");
           evalRows.push({
             "Nama Acara": evt.name,
             "Waktu": item.phase,
             "Tanggal Catatan": item.createdAt || "-",
-            "Catatan Evaluasi": item.content,
+            "Poin Evaluasi Lapangan": ptsText,
             "Pertanyaan Dicari Jawabannya": item.question || "-",
             "Status Pertanyaan": item.question ? (item.questionResolved ? "Terjawab" : "Belum Terjawab") : "-"
           });
@@ -3016,6 +3807,7 @@
     let db = null;
     let auth = null;
     let currentUser = null;
+    let unsubscribeCloudListener = null;
 
     function initFirebaseFromStorage() {
       const rawCfg = localStorage.getItem("ence_firebase_cfg_v2");
@@ -3031,7 +3823,10 @@
           currentUser = user;
           updateCloudStatusBadge();
           if (user) {
-            pullCloudToLocal();
+            subscribeCloudRealtime();
+          } else if (unsubscribeCloudListener) {
+            unsubscribeCloudListener();
+            unsubscribeCloudListener = null;
           }
         });
       } catch (e) {
@@ -3073,7 +3868,14 @@
     function saveFirebaseConfig() {
       const raw = document.getElementById("firebase-config-input").value.trim();
       try {
-        const parsed = JSON.parse(raw);
+        // Otomatis bersihkan 'const firebaseConfig =' dan tambahkan tanda kutip pada key jika disalin langsung dari JS Firebase
+        let normalized = raw
+          .replace(/^const\s+\w+\s*=\s*/, "")
+          .replace(/;+\s*$/, "")
+          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+          .replace(/,\s*}/g, "}");
+
+        const parsed = JSON.parse(normalized);
         if (!parsed.apiKey || !parsed.projectId) {
           showToast("Pastikan apiKey dan projectId tercantum.", "error");
           return;
@@ -3083,7 +3885,7 @@
         openCloudModal();
         showToast("Konfigurasi Firebase disimpan! Silakan login.");
       } catch (e) {
-        showToast("Format JSON tidak valid. Salin bagian { ... } saja.", "error");
+        showToast("Format konfigurasi tidak valid. Salin bagian { ... } dari Firebase.", "error");
       }
     }
 
@@ -3123,13 +3925,42 @@
         inventory: state.inventory,
         tags: state.tags,
         checklistStates: state.checklistStates,
+        adminPin: state.adminPin || "",
+        adminDeviceId: state.adminDeviceId || "",
         snapshots: state.snapshots,
         updatedAt: new Date().toISOString()
       }).then(() => {
-        if (!silent) showToast("Data berhasil disinkronkan ke Cloud!");
+        if (!silent) showToast("Data & kunci keamanan disinkronkan ke Cloud!");
       }).catch(err => {
         if (!silent) showToast("Gagal sinkronisasi: " + err.message, "error");
       });
+    }
+
+    function subscribeCloudRealtime() {
+      if (!db || !currentUser) return;
+      if (unsubscribeCloudListener) unsubscribeCloudListener();
+
+      unsubscribeCloudListener = db.collection("ence_workspaces").doc(currentUser.uid)
+        .onSnapshot(doc => {
+          if (doc.exists) {
+            const d = doc.data();
+            state.events = normalizeEventEvaluations(d.events || []);
+            state.inventory = d.inventory || [];
+            state.tags = d.tags || [];
+            state.checklistStates = d.checklistStates || {};
+            state.adminPin = d.adminPin || "";
+            state.adminDeviceId = d.adminDeviceId || "";
+            state.snapshots = d.snapshots || [];
+            saveState(false);
+            populateEventDropdown();
+            renderDashboard();
+            renderToolsView();
+          } else {
+            pushLocalToCloud(true);
+          }
+        }, err => {
+          console.warn("Realtime sync error:", err);
+        });
     }
 
     function pullCloudToLocal() {
